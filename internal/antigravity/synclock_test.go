@@ -32,6 +32,12 @@ func isolateSyncEnv(t *testing.T) (dir string, cfg config.Config) {
 	cfg.Antigravity.SettingsPath = filepath.Join(dir, "settings.json")
 	cfg.Antigravity.IDESettingsPath = filepath.Join(dir, "ide-settings.json")
 	cfg.Antigravity.HubSettingsPath = filepath.Join(dir, "hub-settings.json")
+
+	// Keep tests independent of the agy CLI installed on the host; the legacy
+	// array shape preserves the assertions of the pre-1.5.30 tests.
+	prevProbe := probeCustomModelsShape
+	probeCustomModelsShape = func() (customModelsShape, bool) { return customModelsArray, true }
+	t.Cleanup(func() { probeCustomModelsShape = prevProbe })
 	return dir, cfg
 }
 
