@@ -126,12 +126,12 @@ Usage:
   agy-byom test-tools --provider <id> [--model id]   Verify tool-calling compatibility for a provider model
   agy-byom chatgpt <login|import-codex|status|models|pool|enable|disable|reset-cooldown|use|logout>  Manage ChatGPT accounts, pool & models
   agy-byom agy [--model <alias>] [agy args...]       Launch an isolated agy CLI session routed via agy-byom
-  agy-byom sync-antigravity [--remove] [--unlock-orchestrator]  Sync models; optionally enable BYOM Orchestrator mode
+  agy-byom sync-antigravity [--remove] [--unlock-orchestrator] [--vscode]  Sync models; optionally enable BYOM Orchestrator mode / VS Code extension routing
   agy-byom status [--json]                                      Show live gateway status & metrics (JSON)
   agy-byom check-update [--json]                                Check GitHub Releases for a newer version (no gateway needed)
   agy-byom update [--check] [--yes] [--force] [--repo owner/repo] [--json]  Self-update agy-byom from verified GitHub Releases
   agy-byom doctor [--json]                                      Verify vault security, plugin version, Antigravity sync & live upstreams
-  agy-byom install [--sync] [--unlock-orchestrator]             Install background service, refresh the Studio plugin & optionally enable Orchestrator mode
+  agy-byom install [--sync] [--unlock-orchestrator] [--vscode]  Install background service, refresh the Studio plugin & optionally enable Orchestrator mode / VS Code extension routing
   agy-byom install-plugin [--source ./plugin]        Install BYOM Studio plugin (Sidecar UI, MCP, Rules, Skill)
   agy-byom uninstall [--keep-settings] [--purge]     Remove service (--purge also deletes vault, metrics & plugin)
   agy-byom mcp                                       Run read-only stdio MCP server for Antigravity
@@ -257,6 +257,7 @@ func cmdSyncAntigravity(args []string) error {
 	cfgPath := fs.String("config", "", "Path to config.json vault")
 	remove := fs.Bool("remove", false, "Remove agy-byom entries from settings.json")
 	unlock := fs.Bool("unlock-orchestrator", false, "Unlock Orchestrator/Executor mode for tiers whose catalog lacks it (persists to config; =false to disable)")
+	vscode := fs.Bool("vscode", false, "Also route the VS Code Antigravity extension through the gateway (persists to config; =false to disable)")
 	_ = fs.Parse(args)
 
 	store, err := config.NewStore(*cfgPath)
@@ -268,6 +269,9 @@ func cmdSyncAntigravity(args []string) error {
 		if flagWasSet(fs, "unlock-orchestrator") {
 			fmt.Fprintln(os.Stderr, "! Ignoring --unlock-orchestrator because --remove was specified; the setting is unchanged.")
 		}
+		if flagWasSet(fs, "vscode") {
+			fmt.Fprintln(os.Stderr, "! Ignoring --vscode because --remove was specified; the setting is unchanged.")
+		}
 		st, err := antigravity.RemoveSync(cfg)
 		if err != nil {
 			return err
@@ -277,6 +281,11 @@ func cmdSyncAntigravity(args []string) error {
 	}
 	if flagWasSet(fs, "unlock-orchestrator") {
 		if err := saveUnlockOrchestratorSetting(store, *unlock); err != nil {
+			return err
+		}
+	}
+	if flagWasSet(fs, "vscode") {
+		if err := saveVSCodeExtensionSetting(store, *vscode); err != nil {
 			return err
 		}
 	}
@@ -305,11 +314,38 @@ func flagWasSet(fs *flag.FlagSet, name string) bool {
 }
 
 func persistUnlockOrchestratorSetting(store *config.Store, enabled bool) error {
+	return persistAntigravitySetting(store, "unlock-orchestrator", func(a *config.AntigravityConfig) {
+		a.UnlockOrchestrator = enabled
+	})
+}
+
+// persistAntigravitySetting applies mutate to the antigravity section of the
+// local vault and saves it.
+func persistAntigravitySetting(store *config.Store, name string, mutate func(*config.AntigravityConfig)) error {
 	cfg := store.Get()
-	cfg.Antigravity.UnlockOrchestrator = enabled
+	mutate(&cfg.Antigravity)
 	if err := store.Save(cfg); err != nil {
-		return fmt.Errorf("persist unlock-orchestrator setting: %w", err)
+		return fmt.Errorf("persist %s setting: %w", name, err)
 	}
+	return nil
+}
+
+// saveVSCodeExtensionSetting persists antigravity.vscodeExtension and pushes it
+// to a running gateway so the next sync regenerates the env hook with it.
+func saveVSCodeExtensionSetting(store *config.Store, enabled bool) error {
+	if err := persistAntigravitySetting(store, "vscode", func(a *config.AntigravityConfig) {
+		a.VSCodeExtension = enabled
+	}); err != nil {
+		return err
+	}
+	cfg := store.Get()
+	if err := pushAntigravityToRunningGateway(cfg, func(a *config.AntigravityConfig) {
+		a.VSCodeExtension = enabled
+	}); err != nil {
+		fmt.Fprintf(os.Stderr, "! VS Code setting saved locally, but the running gateway could not be updated: %v. It will take effect after the gateway restarts.\n", err)
+	}
+	state := map[bool]string{true: "enabled", false: "disabled"}[enabled]
+	fmt.Printf("✓ VS Code extension routing %s. Quit VS Code (Cmd+Q / Alt+F4) and reopen it to apply.\n", state)
 	return nil
 }
 
@@ -956,17 +992,19 @@ func cmdInstall(args []string) error {
 	fs := flag.NewFlagSet("install", flag.ExitOnError)
 	syncAgy := fs.Bool("sync", true, "Also install Antigravity desktop hook & sync customModelsConfig")
 	unlock := fs.Bool("unlock-orchestrator", false, "Unlock Orchestrator/Executor mode for tiers whose catalog lacks it (persists to config)")
+	vscode := fs.Bool("vscode", false, "Also route the VS Code Antigravity extension through the gateway (persists to config; =false to disable)")
 	_ = fs.Parse(args)
 
 	store, storeErr := config.NewStore("")
 	unlockRequested := flagWasSet(fs, "unlock-orchestrator")
-	if unlockRequested && storeErr != nil {
-		return fmt.Errorf("load config vault for --unlock-orchestrator: %w", storeErr)
+	vscodeRequested := flagWasSet(fs, "vscode")
+	if (unlockRequested || vscodeRequested) && storeErr != nil {
+		return fmt.Errorf("load config vault for --unlock-orchestrator/--vscode: %w", storeErr)
 	}
 	if storeErr == nil && !store.Exists() {
 		if serr := store.Save(store.Get()); serr != nil {
-			if unlockRequested {
-				return fmt.Errorf("initialize config vault for --unlock-orchestrator: %w", serr)
+			if unlockRequested || vscodeRequested {
+				return fmt.Errorf("initialize config vault for --unlock-orchestrator/--vscode: %w", serr)
 			}
 		} else {
 			fmt.Printf("✓ Initialized 0600 config vault: %s\n", store.Path())
@@ -978,6 +1016,15 @@ func cmdInstall(args []string) error {
 		}
 		state := map[bool]string{true: "enabled", false: "disabled"}[*unlock]
 		fmt.Printf("✓ Orchestrator unlock %s saved locally before service installation.\n", state)
+	}
+	if vscodeRequested {
+		if err := persistAntigravitySetting(store, "vscode", func(a *config.AntigravityConfig) {
+			a.VSCodeExtension = *vscode
+		}); err != nil {
+			return err
+		}
+		state := map[bool]string{true: "enabled", false: "disabled"}[*vscode]
+		fmt.Printf("✓ VS Code extension routing %s saved locally. Quit VS Code (Cmd+Q / Alt+F4) and reopen it to apply.\n", state)
 	}
 
 	msg, err := antigravity.InstallService("")
@@ -1567,6 +1614,14 @@ func cmdHook(args []string) error {
 // preserved by UpdateFromAPI) with only the flag flipped. Errors are returned so
 // callers can distinguish a live update from a setting saved only to the local vault.
 func pushUnlockToRunningGateway(cfg config.Config, unlock bool) error {
+	return pushAntigravityToRunningGateway(cfg, func(a *config.AntigravityConfig) {
+		a.UnlockOrchestrator = unlock
+	})
+}
+
+// pushAntigravityToRunningGateway round-trips the running gateway's config with
+// mutate applied to its antigravity section (see pushUnlockToRunningGateway).
+func pushAntigravityToRunningGateway(cfg config.Config, mutate func(*config.AntigravityConfig)) error {
 	base := antigravity.EndpointBase(cfg)
 	client := &http.Client{Timeout: 3 * time.Second}
 	resp, err := client.Get(base + "/api/v1/config")
@@ -1587,7 +1642,7 @@ func pushUnlockToRunningGateway(cfg config.Config, unlock bool) error {
 	if wrap.Config == nil || wrap.Config.SchemaVersion == 0 || wrap.Config.Server.Host == "" || wrap.Config.Server.Port == 0 {
 		return fmt.Errorf("GET /api/v1/config returned an incomplete config object")
 	}
-	wrap.Config.Antigravity.UnlockOrchestrator = unlock
+	mutate(&wrap.Config.Antigravity)
 	body, err := json.Marshal(wrap.Config)
 	if err != nil {
 		return fmt.Errorf("encode updated gateway config: %w", err)

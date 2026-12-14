@@ -171,7 +171,7 @@ All commands take the `agy-byom` prefix:
 | `test-tools --provider <id>` | Verify function calling against Antigravity's tool format |
 | `chatgpt <login\|status\|models\|use\|logout>` | Manage ChatGPT OAuth accounts, pool rotation, and models |
 | `agy [--model ...]` | Isolated `agy` CLI session routed through the gateway |
-| `sync-antigravity [--remove] [--unlock-orchestrator]` | Apply or remove integration across App 2.0, IDE, and CLI |
+| `sync-antigravity [--remove] [--unlock-orchestrator] [--vscode]` | Apply or remove integration across App 2.0, IDE, and CLI |
 | `status` / `doctor [--json]` / `check-update` | Live status, upstream probes, and update check |
 | `update [--check] [--yes] [--force] [--repo owner/repo] [--json]` | SHA-256 verified self-update, plugin refresh, and service restart |
 | `install` / `uninstall [--purge]` / `install-plugin` | Manage the service, integrations, and Studio plugin |
@@ -186,6 +186,18 @@ Some Antigravity account tiers lack a native Orchestrator model entry. This **of
 - **Config:** `antigravity.unlockOrchestrator: true` in the config vault (`~/.config/agy-byom/config.json` on Linux, `~/Library/Application Support/agy-byom/config.json` on macOS).
 
 When enabled, BYOM models lead the Orchestrator/Executor role lists — both slots default to your models with no manual pinning — and the **Orchestrator** row and *Orchestrator Settings* appear; native models stay selectable. Inference routes to your configured provider: no Google OAuth tokens are read, and no Google model quota is consumed.
+
+## Optional VS Code Antigravity extension support
+
+The `google.google-antigravity` extension in Visual Studio Code (stable and Insiders) starts `~/.gemini/bin/agy --hub` and passes it the shell environment that VS Code resolves at startup. This **off-by-default** setting extends the env hook so that environment contains the gateway variables. Enable it (pick one):
+
+- **CLI:** `agy-byom install --sync --vscode` or `agy-byom sync-antigravity --vscode` (`--vscode=false` disables).
+- **Config:** `antigravity.vscodeExtension: true` in the config vault.
+
+Quit VS Code completely (`Cmd+Q` / `Alt+F4`) and reopen it: VS Code resolves the shell environment only at startup, so Reload Window is not enough.
+
+> [!WARNING]
+> VS Code shares the resolved environment with its whole Extension Host, so other extensions can also read `CLOUD_CODE_URL`, `GOOGLE_GEMINI_BASE_URL`, `AICODE_ENDPOINT_URL`, `GEMINI_API_KEY` (`agy-byom-local`) and `SSL_CERT_FILE`. Integrated terminals are still scrubbed, and other VS Code forks (Cursor, Windsurf) are never matched. The `agy` CLI has no flag or setting for these values, so the environment is the only way to reach it.
 
 ## Architecture
 

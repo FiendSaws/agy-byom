@@ -197,6 +197,11 @@ type AntigravityConfig struct {
 	// with BYOM models. Opt-in; off by default. When on, BYOM models also lead
 	// the orchestrator/executor role lists so they become the silent defaults.
 	UnlockOrchestrator bool `json:"unlockOrchestrator"`
+	// VSCodeExtension extends the desktop env hook to Visual Studio Code
+	// (stable + Insiders) so the google.google-antigravity extension's
+	// `agy --hub` reaches the gateway. Opt-in: VS Code exposes the variables to
+	// its whole Extension Host, not only the Antigravity extension.
+	VSCodeExtension bool `json:"vscodeExtension,omitempty"`
 	// ExtraOrchestrators appends native model IDs (e.g. "gemini-4-hydrogen")
 	// to Antigravity's orchestrator-model-roles orchestrators allowlist.
 	ExtraOrchestrators []string `json:"extraOrchestrators,omitempty"`
