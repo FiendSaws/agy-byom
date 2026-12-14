@@ -2,25 +2,122 @@ package antigravity
 
 import (
 	"bytes"
+	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
 	"net"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"runtime"
 	"sort"
 	"strconv"
 	"strings"
+	"time"
 
 	"agy-byom/internal/config"
 )
 
-// CustomModelEntry matches Antigravity CLI's exact customModelsConfig.customModels
-// array entry schema (modelName + label).
+// CustomModelEntry is one customModelsConfig.customModels entry (modelName +
+// label). Antigravity CLI 1.5.30+ stores entries as a label-keyed object;
+// older builds store the same entries as an array.
 type CustomModelEntry struct {
 	ModelName string `json:"modelName"`
 	Label     string `json:"label"`
+}
+
+// customModelsShape is the on-disk JSON shape of customModelsConfig.customModels.
+type customModelsShape int
+
+const (
+	customModelsArray customModelsShape = iota // agy < 1.5.30
+	customModelsMap                            // agy >= 1.5.30
+)
+
+// probeCustomModelsShape inspects the installed agy CLI. ok is false when no
+// CLI could be run; callers then keep the shape already present on disk.
+// Overridable in tests.
+var probeCustomModelsShape = func() (customModelsShape, bool) {
+	for _, bin := range agyBinaryCandidates() {
+		ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
+		out, err := exec.CommandContext(ctx, bin, "--version").Output()
+		cancel()
+		if err != nil {
+			continue
+		}
+		major, minor, patch, ok := parseAgyVersion(string(out))
+		if !ok {
+			continue
+		}
+		if major > 1 || (major == 1 && (minor > 5 || (minor == 5 && patch >= 30))) {
+			return customModelsMap, true
+		}
+		return customModelsArray, true
+	}
+	return customModelsArray, false
+}
+
+func agyBinaryCandidates() []string {
+	var out []string
+	seen := map[string]bool{}
+	add := func(p string) {
+		if p != "" && !seen[p] {
+			seen[p] = true
+			out = append(out, p)
+		}
+	}
+	if p, err := exec.LookPath("agy"); err == nil {
+		add(p)
+	}
+	if home, err := os.UserHomeDir(); err == nil {
+		add(filepath.Join(home, ".local", "bin", "agy"))
+		add(filepath.Join(home, ".gemini", "bin", "agy"))
+	}
+	return out
+}
+
+// parseAgyVersion extracts the first X.Y[.Z] token from `agy --version`.
+func parseAgyVersion(s string) (major, minor, patch int, ok bool) {
+	for _, field := range strings.Fields(s) {
+		field = strings.TrimPrefix(strings.TrimSpace(field), "v")
+		parts := strings.Split(field, ".")
+		if len(parts) < 2 {
+			continue
+		}
+		a, err := strconv.Atoi(parts[0])
+		if err != nil {
+			continue
+		}
+		b, err := strconv.Atoi(parts[1])
+		if err != nil {
+			continue
+		}
+		c := 0
+		if len(parts) > 2 {
+			third := parts[2]
+			if i := strings.IndexAny(third, "-+"); i >= 0 {
+				third = third[:i]
+			}
+			c, _ = strconv.Atoi(third)
+		}
+		return a, b, c, true
+	}
+	return 0, 0, 0, false
+}
+
+// customModelsShapeFor prefers the installed CLI's schema; when it cannot be
+// probed, an existing map is kept, otherwise the legacy array is used.
+func customModelsShapeFor(doc map[string]any) customModelsShape {
+	if shape, ok := probeCustomModelsShape(); ok {
+		return shape
+	}
+	if cmc, ok := doc["customModelsConfig"].(map[string]any); ok {
+		if _, isMap := cmc["customModels"].(map[string]any); isMap {
+			return customModelsMap
+		}
+	}
+	return customModelsArray
 }
 
 var errSettingsRewrittenConcurrently = errors.New("settings.json kept being rewritten by another process; gateway models not applied")
@@ -313,10 +410,11 @@ func applyHubSettingsWithChange(cfg config.Config) (bool, error) {
 }
 
 // applyCustomModelsWithChange merges this gateway's models into the
-// customModelsConfig.customModels array of the settings.json at path. Entries
-// whose modelName points at this gateway are owned by agy-byom and replaced;
-// every other entry and key is kept. The first existing version of the file is
-// backed up to <path>.agy-byom.bak. Callers hold the sync lock.
+// customModelsConfig.customModels block of the settings.json at path, using
+// the array shape for agy < 1.5.30 and the label-keyed object shape for newer
+// CLIs. Entries whose modelName points at this gateway are owned by agy-byom
+// and replaced; every other entry and key is kept. The first existing version
+// of the file is backed up to <path>.agy-byom.bak. Callers hold the sync lock.
 func applyCustomModelsWithChange(cfg config.Config, path string) (bool, error) {
 	basePrefix := "gemini-api://" + EndpointBase(cfg) + "/models/"
 	desired := BuildCustomModelsList(cfg)
@@ -355,25 +453,11 @@ func applyCustomModelsWithChange(cfg config.Config, path string) (bool, error) {
 		if cmc == nil {
 			cmc = map[string]any{}
 		}
-		// Keep non-agy-byom entries from the freshest file.
-		kept := make([]any, 0)
-		if arr, ok := cmc["customModels"].([]any); ok {
-			for _, item := range arr {
-				if m, ok := item.(map[string]any); ok {
-					if mn, _ := m["modelName"].(string); strings.HasPrefix(mn, basePrefix) {
-						continue
-					}
-				}
-				kept = append(kept, item)
-			}
+		if customModelsShapeFor(doc) == customModelsMap {
+			cmc["customModels"] = mergeCustomModelsMap(cmc["customModels"], desired, basePrefix)
+		} else {
+			cmc["customModels"] = mergeCustomModelsArray(cmc["customModels"], desired, basePrefix)
 		}
-		for _, entry := range desired {
-			kept = append(kept, map[string]any{
-				"modelName": entry.ModelName,
-				"label":     entry.Label,
-			})
-		}
-		cmc["customModels"] = kept
 		doc["customModelsConfig"] = cmc
 
 		b, err := marshalIndentedJSON(doc)
@@ -419,6 +503,83 @@ func applyCustomModelsWithChange(cfg config.Config, path string) (bool, error) {
 			return changed, errSettingsRewrittenConcurrently
 		}
 	}
+}
+
+// mergeCustomModelsMap builds the 1.5.30+ label-keyed object: foreign entries
+// are kept, legacy array entries are migrated by label, and this gateway's
+// entries are replaced.
+func mergeCustomModelsMap(existing any, desired []CustomModelEntry, basePrefix string) map[string]any {
+	kept := map[string]any{}
+	add := func(label string, item any) {
+		if m, ok := item.(map[string]any); ok {
+			if mn, _ := m["modelName"].(string); strings.HasPrefix(mn, basePrefix) {
+				return
+			}
+			if label == "" {
+				label, _ = m["modelName"].(string)
+			}
+		}
+		if label != "" {
+			kept[label] = item
+		}
+	}
+	switch v := existing.(type) {
+	case map[string]any:
+		for label, item := range v {
+			add(label, item)
+		}
+	case []any:
+		for _, item := range v {
+			label := ""
+			if m, ok := item.(map[string]any); ok {
+				label, _ = m["label"].(string)
+			}
+			add(label, item)
+		}
+	}
+	for _, entry := range desired {
+		kept[entry.Label] = map[string]any{
+			"modelName": entry.ModelName,
+			"label":     entry.Label,
+		}
+	}
+	return kept
+}
+
+// mergeCustomModelsArray builds the legacy array shape. A map on disk (written
+// for a newer CLI) is flattened so a downgraded CLI keeps working.
+func mergeCustomModelsArray(existing any, desired []CustomModelEntry, basePrefix string) []any {
+	kept := make([]any, 0)
+	add := func(item any) {
+		if m, ok := item.(map[string]any); ok {
+			if mn, _ := m["modelName"].(string); strings.HasPrefix(mn, basePrefix) {
+				return
+			}
+		}
+		kept = append(kept, item)
+	}
+	switch v := existing.(type) {
+	case []any:
+		for _, item := range v {
+			add(item)
+		}
+	case map[string]any:
+		labels := make([]string, 0, len(v))
+		for label := range v {
+			labels = append(labels, label)
+		}
+		sort.Strings(labels)
+		for _, label := range labels {
+			add(v[label])
+		}
+	}
+	for _, entry := range desired {
+		kept = append(kept, map[string]any{
+			"modelName": entry.ModelName,
+			"label":     entry.Label,
+		})
+	}
+	return kept
 }
 
 // RemoveSync cleanly removes the Desktop App env hook, agy-byom entries from
@@ -485,9 +646,10 @@ func removeCustomModelsWithChange(cfg config.Config, path string) (bool, error) 
 	}
 
 	basePrefix := "gemini-api://" + EndpointBase(cfg) + "/models/"
-	kept := make([]any, 0)
-	if arr, ok := cmc["customModels"].([]any); ok {
-		for _, item := range arr {
+	switch v := cmc["customModels"].(type) {
+	case []any:
+		kept := make([]any, 0, len(v))
+		for _, item := range v {
 			if m, ok := item.(map[string]any); ok {
 				if mn, _ := m["modelName"].(string); strings.HasPrefix(mn, basePrefix) {
 					continue
@@ -495,11 +657,26 @@ func removeCustomModelsWithChange(cfg config.Config, path string) (bool, error) 
 			}
 			kept = append(kept, item)
 		}
-	}
-	if len(kept) == 0 {
-		delete(cmc, "customModels")
-	} else {
-		cmc["customModels"] = kept
+		if len(kept) == 0 {
+			delete(cmc, "customModels")
+		} else {
+			cmc["customModels"] = kept
+		}
+	case map[string]any:
+		kept := make(map[string]any, len(v))
+		for label, item := range v {
+			if m, ok := item.(map[string]any); ok {
+				if mn, _ := m["modelName"].(string); strings.HasPrefix(mn, basePrefix) {
+					continue
+				}
+			}
+			kept[label] = item
+		}
+		if len(kept) == 0 {
+			delete(cmc, "customModels")
+		} else {
+			cmc["customModels"] = kept
+		}
 	}
 	if len(cmc) == 0 {
 		delete(doc, "customModelsConfig")
@@ -627,13 +804,21 @@ func extractCustomModelNames(doc map[string]any) map[string]bool {
 	if !ok {
 		return out
 	}
-	if arr, ok := cmc["customModels"].([]any); ok {
-		for _, item := range arr {
-			if m, ok := item.(map[string]any); ok {
-				if mn, _ := m["modelName"].(string); mn != "" {
-					out[mn] = true
-				}
+	add := func(item any) {
+		if m, ok := item.(map[string]any); ok {
+			if mn, _ := m["modelName"].(string); mn != "" {
+				out[mn] = true
 			}
+		}
+	}
+	switch v := cmc["customModels"].(type) {
+	case []any:
+		for _, item := range v {
+			add(item)
+		}
+	case map[string]any:
+		for _, item := range v {
+			add(item)
 		}
 	}
 	return out
