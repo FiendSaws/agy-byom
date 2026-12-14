@@ -10,6 +10,8 @@ import (
 	"runtime"
 	"strings"
 	"testing"
+
+	"agy-byom/internal/config"
 )
 
 type fakeGateway struct {
@@ -21,6 +23,13 @@ type fakeGateway struct {
 // installHookWithFakeGateway installs the env hook pointing at a local
 // /healthz stub and returns the generated script path plus the gateway URL.
 func installHookWithFakeGateway(t *testing.T, shell string) fakeGateway {
+	t.Helper()
+	return installHookWithFakeGatewayCfg(t, shell, nil)
+}
+
+// installHookWithFakeGatewayCfg is installHookWithFakeGateway with an optional
+// config mutation applied before the hook is generated.
+func installHookWithFakeGatewayCfg(t *testing.T, shell string, mutate func(*config.Config)) fakeGateway {
 	t.Helper()
 	if runtime.GOOS == "windows" {
 		t.Skip("POSIX env hook only")
@@ -41,6 +50,9 @@ func installHookWithFakeGateway(t *testing.T, shell string) fakeGateway {
 	}))
 	t.Cleanup(srv.Close)
 	cfg.Server.Port = srv.Listener.Addr().(*net.TCPAddr).Port
+	if mutate != nil {
+		mutate(&cfg)
+	}
 
 	if _, err := InstallDesktopHook(cfg); err != nil {
 		t.Fatalf("InstallDesktopHook: %v", err)
