@@ -22,7 +22,62 @@ Gateway cục bộ và sidecar plugin Antigravity của [minhdevtry](https://git
 </p>
 
 > [!TIP]
-> **Gặp lỗi?** Xem [hướng dẫn báo lỗi](docs/BUG_REPORTING.md) — GitHub issue, email (không cần tài khoản GitHub), hoặc nhờ thẳng AI agent của bạn. Dành cho AI agent: làm theo [LLM_GUIDE.md](LLM_GUIDE.md) — ưu tiên quyền riêng tư, hoàn toàn tự nguyện, bạn duyệt toàn bộ bản nháp trước khi gửi bất cứ thứ gì.
+> **Bị kẹt?** Xem [FAQ](docs/FAQ.vi.md) trước. **Gặp lỗi?** Xem [hướng dẫn báo lỗi](docs/BUG_REPORTING.md) — GitHub issue, email (không cần tài khoản GitHub), hoặc nhờ thẳng AI agent của bạn. Dành cho AI agent: làm theo [LLM_GUIDE.md](LLM_GUIDE.md) — ưu tiên quyền riêng tư, hoàn toàn tự nguyện, bạn duyệt toàn bộ bản nháp trước khi gửi bất cứ thứ gì.
+
+## Bắt đầu nhanh
+
+**Điều kiện cần**
+
+- Google Antigravity (App 2.x, IDE 2.9+ hoặc CLI `agy`), đã mở và đăng nhập bằng tài khoản Google ít nhất một lần. agy-byom không đụng tới phiên đăng nhập đó.
+- Linux, macOS hoặc Windows, có `curl` (Linux/macOS) hoặc PowerShell (Windows). Không cần cài Go.
+- Một nguồn model: API key (OpenRouter, DeepSeek, Anthropic...), tài khoản ChatGPT Subscription, hoặc runtime cục bộ như Ollama.
+- Cổng `24180` trên `127.0.0.1` đang trống.
+
+**1. Cài đặt**
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/minhdevtry/agy-byom/main/get.sh | bash
+```
+
+Trên Windows dùng lệnh PowerShell ở mục [Cài đặt & cập nhật](#cài-đặt--cập-nhật). Trên macOS cần thêm `~/.local/bin` vào `PATH` một lần (cùng mục đó).
+
+**2. Thêm model** (chọn một)
+
+```bash
+# API key (mọi preset: `agy-byom presets`); key đọc từ biến môi trường, không gõ vào lịch sử shell
+export OPENROUTER_API_KEY="sk-or-..."
+agy-byom add-provider --preset openrouter --api-key-env OPENROUTER_API_KEY \
+  --model anthropic/claude-sonnet-4.5 --sync
+
+# ChatGPT Subscription (mở trình duyệt để đăng nhập)
+agy-byom chatgpt login && agy-byom chatgpt models --add --sync
+
+# Runtime cục bộ (Ollama, LM Studio, vLLM, llama.cpp)
+agy-byom detect-local --add --sync
+```
+
+Thích bấm chuột hơn? Mở **BYOM Studio** trong Antigravity (hoặc `http://127.0.0.1:24180/studio`) → **Connect**.
+
+**3. Khởi động lại Antigravity và chọn model**
+
+Thoát hẳn Antigravity rồi mở lại, sau đó chọn một model `byom/...` trong danh sách model. Với CLI, chạy `agy-byom agy` (phiên `agy` mới đã nối sẵn vào gateway); lệnh `agy` trơn cần thiết lập thêm, xem [FAQ](docs/FAQ.vi.md#model-không-hiện-trong-danh-sách).
+
+### Kiểm tra đã chạy chưa
+
+Chạy `agy-byom doctor`. Bản cài khỏe sẽ thấy gateway đang chạy, settings Antigravity đã đồng bộ và mỗi model có một dòng probe thành công:
+
+```text
+[Gateway]          ✓ Running at http://127.0.0.1:24180
+[Antigravity App]  ... (inSync=true, synced=3, pending=0)
+  ✓ Probe <provider>/<model> OK (746ms)
+```
+
+Sau đó kiểm hai thứ bạn thực sự nhìn thấy:
+
+1. **Model có trong danh sách**: trong danh sách model của Antigravity, hoặc với CLI thì `agy models` liệt kê các mục `byom/...`.
+2. **Request đi qua gateway**: gửi "hi" tới model đó; **BYOM Studio → Usage** sẽ đếm request này.
+
+Nếu một trong hai không đạt, [FAQ](docs/FAQ.vi.md) giải thích các nguyên nhân thường gặp (model không hiện, `agy` trơn, lỗi từ provider, proxy).
 
 ## Vì sao chọn agy-byom?
 
