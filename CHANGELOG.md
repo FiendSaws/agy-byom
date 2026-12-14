@@ -6,6 +6,18 @@ All notable changes to **agy-byom** are documented here. Format follows
 
 ## [Unreleased]
 
+## [1.5.4] - 2026-12-14
+
+### Added
+- **Opt-in VS Code Antigravity extension routing** ([PR #53](https://github.com/minhdevtry/agy-byom/pull/53) by [truongtv22](https://github.com/truongtv22)): `antigravity.vscodeExtension` (and `--vscode` on `install`/`sync-antigravity`, off by default) extends the desktop env hook to Visual Studio Code stable and Insiders, so the `google.google-antigravity` extension's `agy --hub` reaches the gateway. Integrated terminals are still scrubbed; Cursor/Windsurf never match. VS Code shares the env with its whole Extension Host, so it stays off by default with a README warning (the variables are all loopback plus the `agy-byom-local` placeholder key).
+
+### Fixed
+- **Label-keyed `customModels` for agy 1.5.30+** ([PR #49](https://github.com/minhdevtry/agy-byom/pull/49) by [G0-0000](https://github.com/G0-0000)): `agy` CLI 1.5.30 changed `customModelsConfig.customModels` from an array to a label-keyed object and rejects the legacy array at TUI startup (silently dropped in headless `-p`). `sync-antigravity` now probes the installed `agy` and writes the matching shape, migrating existing entries in either direction and preserving foreign ones.
+- **ChatGPT subscription cache affinity & GPT-6.2+ Codex prefix** ([PR #48](https://github.com/minhdevtry/agy-byom/pull/48) by [lorianlee98-spec](https://github.com/lorianlee98-spec)): send the `session-id` header on cache-enabled ChatGPT requests (hashed from the prompt-cache key and hashed session scope, never a raw ID or path) so repeat turns reuse the cached prefix, and apply the leading cacheable `developer` prefix to every GPT >= 6.2 by numeric generation instead of two hardcoded IDs. Subscription unary calls now stream like Codex, the endpoint is centralized, and cache read/write token accounting is disjoint.
+
+### Contributors
+Thanks to [truongtv22](https://github.com/truongtv22), [G0-0000](https://github.com/G0-0000) and [lorianlee98-spec](https://github.com/lorianlee98-spec), and to [jinfeng0109](https://github.com/jinfeng0109) for the `/fork` model-picker report ([#51](https://github.com/minhdevtry/agy-byom/issues/51), [#52](https://github.com/minhdevtry/agy-byom/issues/52)).
+
 ## [1.5.3] - 2026-12-12
 
 ### Added
