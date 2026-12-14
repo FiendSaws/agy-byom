@@ -1180,13 +1180,30 @@ func cmdLaunchAgy(args []string) error {
 	cmd.Stdin = os.Stdin
 	cmd.Stdout = os.Stdout
 	cmd.Stderr = os.Stderr
-	cmd.Env = append(os.Environ(),
-		"GEMINI_API_KEY=agy-byom-local",
-		"GOOGLE_GEMINI_BASE_URL="+base,
-		"GEMINI_API_BASE_URL="+base,
-		"AGY_BYOM_ACTIVE=1",
-	)
+	bundlePath := ""
+	if certPaths, err := antigravity.EnsureLocalCerts(antigravity.DefaultCertsDir(filepath.Dir(store.Path()))); err == nil {
+		bundlePath = certPaths.BundlePath
+	}
+	cmd.Env = append(os.Environ(), agyChildEnv(base, bundlePath)...)
 	return cmd.Run()
+}
+
+// agyChildEnv builds the gateway environment for a child `agy` process. agy
+// 1.5.30 discovers the BYOM catalog from CLOUD_CODE_URL, so without it `/model`
+// lists no BYOM models; the full set mirrors the desktop env hook.
+func agyChildEnv(base, bundlePath string) []string {
+	env := []string{
+		"GEMINI_API_KEY=agy-byom-local",
+		"CLOUD_CODE_URL=" + base,
+		"GOOGLE_GEMINI_BASE_URL=" + base,
+		"GEMINI_API_BASE_URL=" + base,
+		"AICODE_ENDPOINT_URL=" + base,
+		"AGY_BYOM_ACTIVE=1",
+	}
+	if bundlePath != "" {
+		env = append(env, "SSL_CERT_FILE="+bundlePath)
+	}
+	return env
 }
 
 func printAgyUsage() {
