@@ -437,6 +437,11 @@ func applyCustomModelsWithChange(cfg config.Config, path string) (bool, error) {
 			if uerr := json.Unmarshal(raw, &doc); uerr != nil {
 				return changed, fmt.Errorf("parse existing %s: %w", path, uerr)
 			}
+			// The literal `null` decodes to a nil map; treat it as an empty
+			// document so the writes below cannot panic.
+			if doc == nil {
+				doc = map[string]any{}
+			}
 			if attempt == 0 {
 				bakPath := path + ".agy-byom.bak"
 				if _, berr := os.Stat(bakPath); errors.Is(berr, os.ErrNotExist) {
