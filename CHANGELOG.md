@@ -10,6 +10,7 @@ All notable changes to **agy-byom** are documented here. Format follows
 - **A `null` `settings.json` no longer panics sync** ([PR #60](https://github.com/minhdevtry/agy-byom/pull/60)): a settings file whose content is the JSON literal `null` decoded to a nil map and made `sync-antigravity` panic when adding `customModelsConfig` (and returned an unwritable map for IDE settings). Both are now treated as an empty document.
 
 ### Documentation
+- **Quickstart, Prerequisites and Verify at the top of the README (EN/VI)** and a new FAQ (`docs/FAQ.md`, `docs/FAQ.vi.md`) covering the repeated problems: models missing from the picker (App/IDE, plain `agy` CLI, `/fork`, missing ChatGPT models), `api key is required for Google AI backend`, HTTP 400/401/403 and fallback surprises, proxies, installer and update-check errors.
 - Architecture notes for the Fallback Policy, Hidden Models, the Outbound Proxy, the `agy` 1.5.30 `customModels` shape and the `agy-byom agy` launch environment; new glossary terms (Hidden Model, Fallback Policy, Payload Error, Fallback Storm, Outbound Proxy, Env Hook); and ADR 0003 recording why payload-error fallbacks are capped at two attempts.
 
 ## [1.5.5] - 2026-12-14

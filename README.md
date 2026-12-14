@@ -22,7 +22,62 @@ A local gateway and Antigravity sidecar plugin by [minhdevtry](https://github.co
 </p>
 
 > [!TIP]
-> **Found a bug?** See the [bug reporting guide](docs/BUG_REPORTING.md) — GitHub issue, email (no GitHub account needed), or just ask your AI agent. AI agents: follow [LLM_GUIDE.md](LLM_GUIDE.md) — privacy-first, strictly opt-in, full draft approval before anything is sent.
+> **Stuck?** Check the [FAQ](docs/FAQ.md) first. **Found a bug?** See the [bug reporting guide](docs/BUG_REPORTING.md) — GitHub issue, email (no GitHub account needed), or just ask your AI agent. AI agents: follow [LLM_GUIDE.md](LLM_GUIDE.md) — privacy-first, strictly opt-in, full draft approval before anything is sent.
+
+## Quickstart
+
+**Prerequisites**
+
+- Google Antigravity (App 2.x, IDE 2.9+, or the `agy` CLI), opened and signed in with your Google account at least once. agy-byom never touches that login.
+- Linux, macOS or Windows, with `curl` (Linux/macOS) or PowerShell (Windows). No Go toolchain needed.
+- One model source: an API key (OpenRouter, DeepSeek, Anthropic and more), a ChatGPT subscription, or a local runtime such as Ollama.
+- Port `24180` free on `127.0.0.1`.
+
+**1. Install**
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/minhdevtry/agy-byom/main/get.sh | bash
+```
+
+On Windows, use the PowerShell one-liner under [Install & update](#install--update). On macOS, add `~/.local/bin` to your `PATH` once (same section).
+
+**2. Add a model** (pick one)
+
+```bash
+# API key (any preset: `agy-byom presets`); the key is read from an env var, not typed into history
+export OPENROUTER_API_KEY="sk-or-..."
+agy-byom add-provider --preset openrouter --api-key-env OPENROUTER_API_KEY \
+  --model anthropic/claude-sonnet-4.5 --sync
+
+# ChatGPT subscription (opens a browser sign-in)
+agy-byom chatgpt login && agy-byom chatgpt models --add --sync
+
+# Local runtime (Ollama, LM Studio, vLLM, llama.cpp)
+agy-byom detect-local --add --sync
+```
+
+Prefer clicking? Open **BYOM Studio** in Antigravity (or `http://127.0.0.1:24180/studio`) → **Connect**.
+
+**3. Restart Antigravity and pick your model**
+
+Quit Antigravity completely and reopen it, then choose a `byom/...` model in the model picker. For the CLI, run `agy-byom agy` (a new `agy` session already wired to the gateway); plain `agy` needs extra setup, see the [FAQ](docs/FAQ.md#my-models-do-not-show-up).
+
+### Verify it works
+
+Run `agy-byom doctor`. A healthy install shows a running gateway, in-sync Antigravity settings and one passing probe per model:
+
+```text
+[Gateway]          ✓ Running at http://127.0.0.1:24180
+[Antigravity App]  ... (inSync=true, synced=3, pending=0)
+  ✓ Probe <provider>/<model> OK (746ms)
+```
+
+Then check the two things you will actually see:
+
+1. **The model is listed**: in the Antigravity picker, or for the CLI `agy models` shows `byom/...` entries.
+2. **A request goes through**: send "hi" to that model; **BYOM Studio → Usage** counts the request.
+
+If either check fails, the [FAQ](docs/FAQ.md) covers the usual causes (model missing from the picker, plain `agy`, provider errors, proxies).
 
 ## Why agy-byom?
 
