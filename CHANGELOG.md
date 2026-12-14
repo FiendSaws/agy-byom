@@ -6,6 +6,12 @@ All notable changes to **agy-byom** are documented here. Format follows
 
 ## [Unreleased]
 
+### Fixed
+- **A `null` `settings.json` no longer panics sync** ([PR #60](https://github.com/minhdevtry/agy-byom/pull/60)): a settings file whose content is the JSON literal `null` decoded to a nil map and made `sync-antigravity` panic when adding `customModelsConfig` (and returned an unwritable map for IDE settings). Both are now treated as an empty document.
+
+### Documentation
+- Architecture notes for the Fallback Policy, Hidden Models, the Outbound Proxy, the `agy` 1.5.30 `customModels` shape and the `agy-byom agy` launch environment; new glossary terms (Hidden Model, Fallback Policy, Payload Error, Fallback Storm, Outbound Proxy, Env Hook); and ADR 0003 recording why payload-error fallbacks are capped at two attempts.
+
 ## [1.5.5] - 2026-12-14
 
 ### Fixed
