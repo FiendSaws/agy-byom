@@ -6,6 +6,11 @@ All notable changes to **agy-byom** are documented here. Format follows
 
 ## [Unreleased]
 
+## [1.5.5] - 2026-12-14
+
+### Fixed
+- **`agy-byom agy` now lists BYOM models** ([PR #58](https://github.com/minhdevtry/agy-byom/pull/58)): the launcher set only `GOOGLE_GEMINI_BASE_URL`/`GEMINI_API_BASE_URL`/`GEMINI_API_KEY`, but `agy` 1.5.30 discovers the BYOM catalog from `CLOUD_CODE_URL`, so `/model` (and `agy models`) under `agy-byom agy` showed no BYOM models. It now exports the full gateway env (`CLOUD_CODE_URL`, `AICODE_ENDPOINT_URL` and `SSL_CERT_FILE`), mirroring the desktop env hook.
+
 ## [1.5.4] - 2026-12-14
 
 ### Added
