@@ -151,6 +151,10 @@ func ideDocInSync(doc map[string]any, base string) bool {
 func parseIDESettings(raw []byte) (map[string]any, error) {
 	var doc map[string]any
 	if err := json.Unmarshal(raw, &doc); err == nil {
+		if doc == nil {
+			// `null` decodes to a nil map; callers write into the result.
+			doc = map[string]any{}
+		}
 		return doc, nil
 	}
 	cleaned := stripJSONC(string(raw))
