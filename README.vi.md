@@ -171,7 +171,7 @@ Mọi lệnh đều có tiền tố `agy-byom`:
 | `test-tools --provider <id>` | Kiểm tra function calling theo đúng định dạng tool của Antigravity |
 | `chatgpt <login\|status\|models\|use\|logout>` | Quản lý tài khoản ChatGPT OAuth, xoay vòng pool và model |
 | `agy [--model ...]` | Phiên `agy` CLI tách biệt, định tuyến qua gateway |
-| `sync-antigravity [--remove] [--unlock-orchestrator]` | Áp dụng hoặc gỡ tích hợp trên App 2.0, IDE và CLI |
+| `sync-antigravity [--remove] [--unlock-orchestrator] [--vscode]` | Áp dụng hoặc gỡ tích hợp trên App 2.0, IDE và CLI |
 | `status` / `doctor [--json]` / `check-update` | Trạng thái chạy, probe upstream và kiểm tra cập nhật |
 | `update [--check] [--yes] [--force] [--repo owner/repo] [--json]` | Tự cập nhật có xác minh SHA-256, làm mới plugin và khởi động lại dịch vụ |
 | `install` / `uninstall [--purge]` / `install-plugin` | Quản lý dịch vụ, tích hợp và plugin Studio |
@@ -186,6 +186,18 @@ Một số tier tài khoản Antigravity không có entry model Orchestrator g�
 - **Config:** `antigravity.unlockOrchestrator: true` trong config vault (`~/.config/agy-byom/config.json` trên Linux, `~/Library/Application Support/agy-byom/config.json` trên macOS).
 
 Khi bật, model BYOM đứng đầu danh sách vai trò Orchestrator/Executor — cả hai slot tự mặc định về model của bạn, không cần chỉnh tay — và row **Orchestrator** cùng *Orchestrator Settings* hiện ra; model gốc vẫn chọn được. Inference được route tới provider bạn cấu hình: không OAuth token Google nào bị đọc, và không quota model Google nào bị tiêu thụ.
+
+## Tùy chọn hỗ trợ extension Antigravity trên VS Code
+
+Extension `google.google-antigravity` trong Visual Studio Code (bản thường và Insiders) khởi động `~/.gemini/bin/agy --hub` và chuyển cho nó môi trường shell mà VS Code phân giải lúc khởi động. Tùy chọn này **tắt mặc định**, mở rộng env hook để môi trường đó chứa các biến của gateway. Bật bằng một trong hai cách:
+
+- **CLI:** `agy-byom install --sync --vscode` hoặc `agy-byom sync-antigravity --vscode` (`--vscode=false` để tắt).
+- **Config:** `antigravity.vscodeExtension: true` trong config vault.
+
+Hãy thoát hẳn VS Code (`Cmd+Q` / `Alt+F4`) rồi mở lại: VS Code chỉ phân giải môi trường shell lúc khởi động, nên Reload Window là không đủ.
+
+> [!WARNING]
+> VS Code dùng chung môi trường đã phân giải cho toàn bộ Extension Host, nên các extension khác cũng đọc được `CLOUD_CODE_URL`, `GOOGLE_GEMINI_BASE_URL`, `AICODE_ENDPOINT_URL`, `GEMINI_API_KEY` (`agy-byom-local`) và `SSL_CERT_FILE`. Terminal tích hợp vẫn được gỡ sạch các biến này, và các bản VS Code fork khác (Cursor, Windsurf) không bao giờ bị khớp. CLI `agy` không có cờ hay setting cho các giá trị này, nên môi trường là cách duy nhất.
 
 ## Kiến trúc
 
