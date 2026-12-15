@@ -90,6 +90,8 @@ func main() {
 		err = cmdInstallPlugin(args)
 	case "agy":
 		err = cmdLaunchAgy(args)
+	case "verify":
+		err = cmdVerify(args)
 	case "mcp":
 		err = cmdMCP(args)
 	case "hook":
@@ -130,7 +132,8 @@ Usage:
   agy-byom status [--json]                                      Show live gateway status & metrics (JSON)
   agy-byom check-update [--json]                                Check GitHub Releases for a newer version (no gateway needed)
   agy-byom update [--check] [--yes] [--force] [--repo owner/repo] [--json]  Self-update agy-byom from verified GitHub Releases
-  agy-byom doctor [--json]                                      Verify vault security, plugin version, Antigravity sync & live upstreams
+  agy-byom doctor [--json] [--no-picker]                        Verify vault security, plugin version, Antigravity sync, live upstreams & the agy model picker
+  agy-byom verify [--json]                                      Check that agy actually lists your BYOM models (and what to do if it does not)
   agy-byom install [--sync] [--unlock-orchestrator] [--vscode]  Install background service, refresh the Studio plugin & optionally enable Orchestrator mode / VS Code extension routing
   agy-byom install-plugin [--source ./plugin]        Install BYOM Studio plugin (Sidecar UI, MCP, Rules, Skill)
   agy-byom uninstall [--keep-settings] [--purge]     Remove service (--purge also deletes vault, metrics & plugin)
@@ -516,6 +519,7 @@ func cmdDoctor(args []string) error {
 	fs := flag.NewFlagSet("doctor", flag.ExitOnError)
 	cfgPath := fs.String("config", "", "Path to config.json vault")
 	jsonOut := fs.Bool("json", false, "Emit machine-readable JSON diagnostics")
+	noPicker := fs.Bool("no-picker", false, "Skip running `agy models` to check the model picker")
 	_ = fs.Parse(args)
 
 	store, err := config.NewStore(*cfgPath)
@@ -564,6 +568,17 @@ func cmdDoctor(args []string) error {
 		}
 	}
 
+	// The picker probe runs `agy models` (read-only, no tokens). It is advisory:
+	// it never changes the doctor exit status; `agy-byom verify` is the gate.
+	var picker *pickerReport
+	var appCheck *appReport
+	if gatewayOnline && !*noPicker {
+		r := probeAgyPicker(context.Background(), cfg, base, existingCertBundle(store.Path()), defaultPickerDeps())
+		picker = &r
+		a := evaluateApp(appInputFn(base, len(expectedPickerModels(cfg))), time.Now())
+		appCheck = &a
+	}
+
 	// The live gateway caches the release check; surface it so a pending
 	// update is visible in doctor too. A missing or unreachable gateway is
 	// never fatal here.
@@ -587,6 +602,8 @@ func cmdDoctor(args []string) error {
 			"gatewayOnline":   gatewayOnline,
 			"endpoint":        base,
 			"probes":          probes,
+			"picker":          picker,
+			"app":             appCheck,
 			"warnings":        dangling,
 			"ok":              !critical,
 		}
@@ -643,6 +660,12 @@ func cmdDoctor(args []string) error {
 			} else {
 				fmt.Printf("  ✗ Probe %v/%v FAILED: %v\n", res["providerId"], res["modelId"], res["error"])
 			}
+		}
+		if appCheck != nil {
+			printAppReport(os.Stdout, *appCheck, time.Now())
+		}
+		if picker != nil {
+			printPickerReport(os.Stdout, *picker)
 		}
 		if hasGatewayUpdate {
 			if notice := updateNotice(gatewayUpdate); notice != "" {
