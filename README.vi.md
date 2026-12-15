@@ -62,7 +62,7 @@ curl -fsSL https://raw.githubusercontent.com/minhdevtry/agy-byom/main/get.sh | b
 irm https://raw.githubusercontent.com/minhdevtry/agy-byom/main/get.ps1 | iex
 ```
 
-Tải bản phát hành cho đúng hệ điều hành, **kiểm SHA-256**, cài service nền và phần tích hợp Antigravity, rồi cài plugin. Muốn cập nhật thì chạy lại; cấu hình được giữ nguyên. Có gì lạ? `agy-byom verify`, rồi `agy-byom fix`, rồi `agy-byom report`.
+Tải bản phát hành cho đúng hệ điều hành, **kiểm SHA-256**, cài service nền và phần tích hợp Antigravity, rồi cài plugin. **Trình cài qua npm còn tự thêm `agy-byom` vào PATH và tự tải lại Antigravity đang chạy** (`--no-restart` để bỏ qua bước tải lại). Muốn cập nhật thì chạy lại; cấu hình được giữ nguyên. Có gì lạ? `agy-byom verify`, rồi `agy-byom fix`, rồi `agy-byom report`.
 
 ## Tổng quan
 
