@@ -6,6 +6,8 @@ All notable changes to **agy-byom** are documented here. Format follows
 
 ## [Unreleased]
 
+## [1.5.6] - 2026-12-15
+
 ### Added
 - **`agy-byom verify` and a picker check in `doctor`**: runs `agy models` (read-only, no tokens) once with the gateway environment and once with the caller's own environment, then compares the listed `byom/...` entries with the enabled, non-hidden models. It reports which side is broken and the next step: gateway or sync problem (`sync-antigravity`), or a plain `agy` that never received the gateway environment (`agy-byom agy`). `verify` exits non-zero when agy cannot list the models even through the gateway environment; `doctor` shows the same lines but its exit status is unchanged (`doctor --no-picker` skips it, `doctor --json` gains a `picker` object). For the desktop App and IDE the picker itself cannot be read from outside, so `verify` checks the chain that fills it: whether the running `language_server` has the gateway URL in its environment (Linux), and whether it asked the gateway for the model catalog, with Google's status and the number of BYOM entries added. To support this the gateway keeps an in-memory record per client (User-Agent, time, status, count; no prompts or credentials), served at `GET /api/v1/catalog/fetches`. Requests from the `agy` CLI are not counted as proof for the App. On macOS and Windows the process environment is not inspected; only the gateway record is used.
 
@@ -15,6 +17,8 @@ All notable changes to **agy-byom** are documented here. Format follows
 ### Documentation
 - **Quickstart, Prerequisites and Verify at the top of the README (EN/VI)** and a new FAQ (`docs/FAQ.md`, `docs/FAQ.vi.md`) covering the repeated problems: models missing from the picker (App/IDE, plain `agy` CLI, `/fork`, missing ChatGPT models), `api key is required for Google AI backend`, HTTP 400/401/403 and fallback surprises, proxies, installer and update-check errors.
 - Architecture notes for the Fallback Policy, Hidden Models, the Outbound Proxy, the `agy` 1.5.30 `customModels` shape and the `agy-byom agy` launch environment; new glossary terms (Hidden Model, Fallback Policy, Payload Error, Fallback Storm, Outbound Proxy, Env Hook); and ADR 0003 recording why payload-error fallbacks are capped at two attempts.
+
+Thanks to [G0-0000](https://github.com/G0-0000) ([#62](https://github.com/minhdevtry/agy-byom/issues/62)) and [fireboykm00](https://github.com/fireboykm00) ([#63](https://github.com/minhdevtry/agy-byom/issues/63)), whose reports shaped the new FAQ entries.
 
 ## [1.5.5] - 2026-12-14
 
