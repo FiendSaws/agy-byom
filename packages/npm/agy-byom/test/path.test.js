@@ -6,6 +6,10 @@ const os = require('node:os');
 const path = require('node:path');
 const { ensureOnPath, onPath, BEGIN } = require('../lib/path');
 
+// The Linux/macOS branch splits PATH on ':' and builds POSIX paths, so its tests
+// only make sense on a POSIX host. The Windows branch has its own test below.
+const posixOnly = { skip: process.platform === 'win32' && 'POSIX-only code path' };
+
 function tmpHome() {
   return fs.mkdtempSync(path.join(os.tmpdir(), 'agy-path-'));
 }
@@ -17,7 +21,7 @@ test('onPath matches the directory exactly, ignoring a trailing slash and Window
   assert.equal(onPath('', '/x', 'linux'), false);
 });
 
-test('already on PATH: nothing is written', () => {
+test('already on PATH: nothing is written', posixOnly, () => {
   const home = tmpHome();
   const bin = path.join(home, '.local', 'bin');
   const r = ensureOnPath({ platform: 'linux', vars: { PATH: `/usr/bin:${bin}`, SHELL: '/bin/bash' }, binDir: bin, home });
@@ -25,7 +29,7 @@ test('already on PATH: nothing is written', () => {
   assert.equal(fs.existsSync(path.join(home, '.bashrc')), false);
 });
 
-test('bash: adds one marked block to .bashrc and the login file, and is idempotent', () => {
+test('bash: adds one marked block to .bashrc and the login file, and is idempotent', posixOnly, () => {
   const home = tmpHome();
   fs.writeFileSync(path.join(home, '.bash_profile'), 'echo hi'); // no trailing newline
   const bin = path.join(home, '.local', 'bin');
@@ -44,7 +48,7 @@ test('bash: adds one marked block to .bashrc and the login file, and is idempote
   assert.equal(fs.readFileSync(path.join(home, '.bashrc'), 'utf8'), rc, 'second run changes nothing');
 });
 
-test('zsh, fish and unknown shells use their own file', () => {
+test('zsh, fish and unknown shells use their own file', posixOnly, () => {
   const run = (shell) => {
     const home = tmpHome();
     const r = ensureOnPath({ platform: 'darwin', vars: { PATH: '/usr/bin', SHELL: shell }, binDir: path.join(home, '.local', 'bin'), home });
