@@ -6,6 +6,10 @@ All notable changes to **agy-byom** are documented here. Format follows
 
 ## [Unreleased]
 
+### Added
+- **`agy-byom restart-antigravity [--yes]`**: quits a running Antigravity App or IDE normally (SIGTERM, `osascript` quit, or `taskkill` without `/F`; nothing is force-killed), clears leftover App language servers, reopens it with the gateway environment, and waits until the App's catalog request reaches the gateway before reporting success. It asks first in a terminal; no answer (closed stdin) counts as no. It refuses to run from a terminal inside Antigravity, since quitting would kill itself. Tested with fakes and live on Linux; the macOS and Windows paths are cross-compiled and parser-tested only.
+- **The npm installer now finishes the job**: after install it adds the install directory to your PATH (shell startup files on Linux/macOS, the user PATH on Windows; `AGY_BYOM_NO_MODIFY_PATH=1` opts out), reloads Antigravity with `restart-antigravity --yes` (`--no-restart` skips), and prints the next steps (add a provider, `agy-byom agy` for plain `agy`, `verify`, `fix`, `report`).
+
 ## [1.5.7] - 2026-12-15
 
 ### Added

@@ -94,6 +94,8 @@ func main() {
 		err = cmdVerify(args)
 	case "fix":
 		err = cmdFix(args)
+	case "restart-antigravity":
+		err = cmdRestartAntigravity(args)
 	case "report":
 		err = cmdReport(args)
 	case "mcp":
@@ -139,6 +141,7 @@ Usage:
   agy-byom doctor [--json] [--no-picker]                        Verify vault security, plugin version, Antigravity sync, live upstreams & the agy model picker
   agy-byom verify [--json]                                      Check that agy actually lists your BYOM models (and what to do if it does not)
   agy-byom fix [--json]                                         Check and repair what is safe to repair: service, sync, plugin, dangling fallback entries, vault permissions
+  agy-byom restart-antigravity [--yes]                          Quit Antigravity normally and reopen it so it loads your models, then confirm the catalog request arrived
   agy-byom report [--print]                                     Prepare a redacted problem report you can send (nothing is sent automatically)
   agy-byom install [--sync] [--unlock-orchestrator] [--vscode]  Install background service, refresh the Studio plugin & optionally enable Orchestrator mode / VS Code extension routing
   agy-byom install-plugin [--source ./plugin]        Install BYOM Studio plugin (Sidecar UI, MCP, Rules, Skill)
