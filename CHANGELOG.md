@@ -7,7 +7,7 @@ All notable changes to **agy-byom** are documented here. Format follows
 ## [Unreleased]
 
 ### Added
-- **npm installer package** (`packages/npm/agy-byom`, not published yet): `npx -y agy-byom@latest install` downloads the release binary for the platform, verifies its SHA-256 against `SHA256SUMS.txt` (fails closed, like `get.sh`/`get.ps1`), installs it to the same directory the scripts use, then runs `install --sync`, `install-plugin` and `doctor`. It has no dependencies and no install scripts, downloads next to the destination instead of the temp directory, and swaps a running `agy-byom.exe` aside on Windows (stopping the process only if the rename fails). `--binary-only` stops after the verified download. Other commands run the installed binary. Tested on Linux, macOS and Windows in CI.
+- **npm installer package** (`packages/npm/agy-byom`, published as `agy-byom` on npm): `npx -y agy-byom@latest install` downloads the release binary for the platform, verifies its SHA-256 against `SHA256SUMS.txt` (fails closed, like `get.sh`/`get.ps1`), installs it to the same directory the scripts use, then runs `install --sync`, `install-plugin` and `doctor`. It has no dependencies and no install scripts, downloads next to the destination instead of the temp directory, and swaps a running `agy-byom.exe` aside on Windows (stopping the process only if the rename fails). `--binary-only` stops after the verified download. Other commands run the installed binary. Tested on Linux, macOS and Windows in CI.
 
 ## [1.5.6] - 2026-12-15
 

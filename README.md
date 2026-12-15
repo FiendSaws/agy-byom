@@ -29,7 +29,7 @@ A local gateway and Antigravity sidecar plugin by [minhdevtry](https://github.co
 **Prerequisites**
 
 - Google Antigravity (App 2.x, IDE 2.9+, or the `agy` CLI), opened and signed in with your Google account at least once. agy-byom never touches that login.
-- Linux, macOS or Windows, with `curl` (Linux/macOS) or PowerShell (Windows). No Go toolchain needed.
+- Linux, macOS or Windows, with `curl` (Linux/macOS), PowerShell (Windows) or Node.js 18+ (any OS, for the `npx` installer). No Go toolchain needed.
 - One model source: an API key (OpenRouter, DeepSeek, Anthropic and more), a ChatGPT subscription, or a local runtime such as Ollama.
 - Port `24180` free on `127.0.0.1`.
 
@@ -39,7 +39,13 @@ A local gateway and Antigravity sidecar plugin by [minhdevtry](https://github.co
 curl -fsSL https://raw.githubusercontent.com/minhdevtry/agy-byom/main/get.sh | bash
 ```
 
-On Windows, use the PowerShell one-liner under [Install & update](#install--update). On macOS, add `~/.local/bin` to your `PATH` once (same section).
+On Windows, or anywhere with Node.js 18+, you can use the npm installer instead (same checks, no `curl | bash` or `irm | iex`):
+
+```bash
+npx -y agy-byom@latest install
+```
+
+See [Install & update](#install--update). On macOS, add `~/.local/bin` to your `PATH` once (same section).
 
 **2. Add a model** (pick one)
 
@@ -170,6 +176,14 @@ curl -fsSL https://raw.githubusercontent.com/minhdevtry/agy-byom/main/get.sh | b
 ```powershell
 irm https://raw.githubusercontent.com/minhdevtry/agy-byom/main/get.ps1 | iex
 ```
+
+**Any OS with Node.js 18+ (npm installer):**
+
+```bash
+npx -y agy-byom@latest install
+```
+
+It does the same steps as the scripts: downloads the release binary for your platform, verifies its SHA-256 against `SHA256SUMS.txt` (aborts on mismatch), installs it to the same directory as the scripts, then runs `install --sync`, `install-plugin` and `doctor`. It has no dependencies and no install scripts, and nothing is written outside the install directory before the checksum passes. `--binary-only` stops after the verified download. Details: [packages/npm/agy-byom](packages/npm/agy-byom/README.md).
 
 The installer downloads the latest [release binary](https://github.com/minhdevtry/agy-byom/releases/latest), verifies its SHA-256 checksum against `SHA256SUMS.txt` (aborts on mismatch unless `AGY_BYOM_SKIP_CHECKSUM=1`), registers the background user service (`systemd --user` on Linux, `LaunchAgent` on macOS, Startup on Windows), installs the BYOM Studio plugin, and syncs Antigravity App 2.0, IDE, and CLI — without patching `Antigravity.app`, `app.asar`, or `language_server`, so it updates cleanly as an external gateway + plugin without rebuilding the app. On Windows, `get.ps1` stops running `agy-byom` processes and stages locked binaries to `agy-byom.exe.old` before swapping so in-place upgrades succeed cleanly.
 
