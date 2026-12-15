@@ -6,12 +6,14 @@
   <img src="docs/images/logo.png" alt="Logo agy-byom" width="128" height="128" />
 </p>
 
-# agy-byom
+# agy-byom: dùng model của riêng bạn (BYOM / BYOK) trong Google Antigravity
 
 [![CI](https://github.com/minhdevtry/agy-byom/actions/workflows/ci.yml/badge.svg)](https://github.com/minhdevtry/agy-byom/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/minhdevtry/agy-byom?sort=semver)](https://github.com/minhdevtry/agy-byom/releases/latest)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Stars](https://img.shields.io/github/stars/minhdevtry/agy-byom?style=social)](https://github.com/minhdevtry/agy-byom/stargazers)
+[![npm](https://img.shields.io/npm/v/agy-byom?logo=npm)](https://www.npmjs.com/package/agy-byom)
+[![Contributors](https://img.shields.io/github/contributors/minhdevtry/agy-byom)](https://github.com/minhdevtry/agy-byom/graphs/contributors)
 
 Gateway cục bộ và sidecar plugin Antigravity của [minhdevtry](https://github.com/minhdevtry), chạy API key riêng, LLM cục bộ (Ollama, LM Studio, vLLM, llama.cpp) và tài khoản ChatGPT Subscription (Free, Plus, Pro) ngay trong Google Antigravity App 2.0, IDE và CLI chính thức. Model của bạn xuất hiện cạnh Gemini và Claude gốc trong danh sách chọn model, trong cả cài đặt Orchestrator lẫn Executor, và bên trong `/swarm` — **`agy-byom` không bao giờ patch các file của ứng dụng Antigravity (`Antigravity.app`, `app.asar`, `language_server`)**, mọi thứ vẫn nằm trên `127.0.0.1:24180`, và việc cập nhật diễn ra sạch sẽ như một gateway + plugin bên ngoài mà không cần build lại ứng dụng.
 
@@ -20,6 +22,50 @@ Gateway cục bộ và sidecar plugin Antigravity của [minhdevtry](https://git
   <br />
   <em>Danh sách model với các mức thinking của BYOM (trái) và tab Usage của BYOM Studio kèm quota trực tiếp từng tài khoản ChatGPT (phải).</em>
 </p>
+
+**Dùng OpenRouter, DeepSeek, Anthropic, mọi API tương thích OpenAI, Ollama, LM Studio, vLLM hoặc tài khoản ChatGPT ngay trong Google Antigravity.** Model của bạn hiện trong danh sách model của Antigravity cạnh Gemini và Claude, trong ô Orchestrator, Executor và `/swarm`, trên App, IDE và CLI `agy`.
+
+## Cài đặt chỉ một lệnh
+
+**Mọi hệ điều hành có Node.js 18+** (khuyên dùng):
+
+```bash
+npx -y agy-byom@latest install
+```
+
+**Linux / macOS** (không cần Node.js):
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/minhdevtry/agy-byom/main/get.sh | bash
+```
+
+**Windows** (PowerShell, không cần Node.js):
+
+```powershell
+irm https://raw.githubusercontent.com/minhdevtry/agy-byom/main/get.ps1 | iex
+```
+
+Một lệnh tải bản phát hành cho đúng nền tảng, **kiểm SHA-256 và dừng nếu không khớp**, đăng ký service nền, nối Antigravity (App, IDE và CLI), cài plugin BYOM Studio, tự sửa những gì an toàn và chạy chẩn đoán. Muốn cập nhật thì chạy lại lệnh đó; cấu hình của bạn được giữ nguyên. Có gì lạ? `agy-byom verify` chỉ ra model của bạn dừng ở đâu, `agy-byom fix` sửa các nguyên nhân hay gặp, `agy-byom report` soạn sẵn báo cáo đã che thông tin nhạy cảm để bạn gửi cho chúng tôi.
+
+## Vì sao chọn agy-byom?
+
+| | |
+|---|---|
+| **Một lệnh, an toàn mặc định** | Cài và cập nhật có kiểm checksum, giữ nguyên cấu hình. Không gửi gì đi đâu trừ khi bạn chủ động gửi báo cáo. |
+| **Sống sót qua các bản cập nhật Antigravity** | Không patch `Antigravity.app`, `app.asar` hay `language_server`: chỉ là shell hook và sidecar plugin chính thức, nên chữ ký code và trình tự cập nhật vẫn chạy bình thường. |
+| **Đăng nhập Google không bị đụng tới** | Token Google OAuth không bao giờ bị đọc, lưu hay trích xuất. Chỉ model của riêng bạn được đưa *vào* ứng dụng chính thức. |
+| **Nhiều provider, giao thức thật** | Anthropic Messages (prompt-cache), OpenAI Chat Completions và Responses, nhóm nhiều tài khoản ChatGPT, Kiro, Gemini và runtime cục bộ như Ollama. |
+| **Orchestrator, Executor và `/swarm`** | Model tùy chỉnh ở mọi ô, có gia cố tham số tool và giới hạn output để model nhỏ hoặc mã nguồn mở chạy ổn. |
+| **Biết chỗ nào đang hỏng** | `verify` kiểm cả chuỗi điền danh sách model, cho App lẫn CLI; `fix` và `report` lo phần còn lại. |
+| **Cộng đồng đóng góp ngày càng đông** | Xem [những người đóng góp](#người-đóng-góp) bên dưới. |
+
+## Câu hỏi thường gặp
+
+- **Thêm model tùy chỉnh vào Google Antigravity thế nào?** Cài đặt (ở trên), thêm provider rồi khởi động lại Antigravity: [Bắt đầu nhanh](#bắt-đầu-nhanh).
+- **Dùng model OpenRouter, DeepSeek, Anthropic hay Ollama trong Antigravity được không?** Được. `agy-byom presets` liệt kê các provider có sẵn; runtime cục bộ tự tìm bằng `agy-byom detect-local`.
+- **Dùng tài khoản ChatGPT trong Antigravity được không?** Được: `agy-byom chatgpt login`, hỗ trợ nhiều tài khoản ([chi tiết](#kết-nối-provider)).
+- **Model không hiện trong danh sách của Antigravity.** Chạy `agy-byom verify`, rồi xem [FAQ](docs/FAQ.vi.md#model-không-hiện-trong-danh-sách).
+- **Có an toàn cho tài khoản Google không?** Xem [An toàn tài khoản](#an-toàn-tài-khoản-và-điều-khoản-antigravity).
 
 > [!TIP]
 > **Bị kẹt?** Xem [FAQ](docs/FAQ.vi.md) trước. **Gặp lỗi?** Xem [hướng dẫn báo lỗi](docs/BUG_REPORTING.md) — GitHub issue, email (không cần tài khoản GitHub), hoặc nhờ thẳng AI agent của bạn. Dành cho AI agent: làm theo [LLM_GUIDE.md](LLM_GUIDE.md) — ưu tiên quyền riêng tư, hoàn toàn tự nguyện, bạn duyệt toàn bộ bản nháp trước khi gửi bất cứ thứ gì.
@@ -35,17 +81,7 @@ Gateway cục bộ và sidecar plugin Antigravity của [minhdevtry](https://git
 
 **1. Cài đặt**
 
-```bash
-curl -fsSL https://raw.githubusercontent.com/minhdevtry/agy-byom/main/get.sh | bash
-```
-
-Trên Windows, hoặc bất cứ máy nào có Node.js 18+, có thể dùng trình cài qua npm (cùng các bước kiểm tra, không cần `curl | bash` hay `irm | iex`):
-
-```bash
-npx -y agy-byom@latest install
-```
-
-Xem mục [Cài đặt & cập nhật](#cài-đặt--cập-nhật). Trên macOS cần thêm `~/.local/bin` vào `PATH` một lần (cùng mục đó).
+Chạy lệnh một dòng ở mục [Cài đặt chỉ một lệnh](#cài-đặt-chỉ-một-lệnh). Trên macOS cần thêm `~/.local/bin` vào `PATH` một lần (xem [Cài đặt & cập nhật](#cài-đặt--cập-nhật)).
 
 **2. Thêm model** (chọn một)
 
@@ -97,16 +133,6 @@ Sau đó kiểm hai thứ bạn thực sự nhìn thấy:
 2. **Request đi qua gateway**: gửi "hi" tới model đó; **BYOM Studio → Usage** sẽ đếm request này.
 
 Nếu một trong hai không đạt, [FAQ](docs/FAQ.vi.md) giải thích các nguyên nhân thường gặp (model không hiện, `agy` trơn, lỗi từ provider, proxy).
-
-## Vì sao chọn agy-byom?
-
-| Điểm mạnh | Ý nghĩa với bạn |
-|---|---|
-| **Bền vững qua cập nhật** | Không patch binary hay `app.asar` — shell env hook sạch cùng sidecar plugin chính thức sống sót qua các bản cập nhật Antigravity mà không phá chữ ký số hay trình tự động cập nhật. |
-| **Rủi ro ToS Google thấp** | OAuth token Google không bao giờ bị đọc, lưu hay trích xuất — chỉ đưa model ngoài của chính bạn *vào* client chính thức. |
-| **Giao thức & xác thực rộng** | Anthropic Messages (điểm ngắt prompt cache trượt), OpenAI Chat Completions, OpenAI Responses API, pool ChatGPT OAuth nhiều tài khoản và Kiro subscription. |
-| **Đầy đủ Orchestrator / Executor + `/swarm`** | Chạy trên cả CloudCode lẫn AICode, với hardening tool-argument và output-limit ở tầng giao thức giúp model nhỏ, mã nguồn mở và subagent tùy chỉnh chạy mượt. |
-| **Nhẹ & thống nhất** | Một binary native duy nhất phủ nhất quán Antigravity App 2.0, IDE và CLI `agy`. |
 
 ## An toàn tài khoản và Điều khoản Antigravity
 
@@ -322,7 +348,18 @@ Về báo lỗi (GitHub, email, hoặc qua AI agent của bạn), xem [docs/BUG_
 
 ## Người đóng góp
 
-Cảm ơn tất cả những người đã đóng góp code, chẩn đoán kỹ thuật và báo lỗi:
+Cảm ơn tất cả những người đã đóng góp code, chẩn đoán kỹ thuật và báo lỗi. Cộng đồng ngày càng đông, mọi đóng góp đều được ghi nhận ở đây.
+
+<a href="https://github.com/minhdevtry/agy-byom/graphs/contributors">
+  <img src="https://contrib.rocks/image?repo=minhdevtry/agy-byom" alt="Những người đóng góp cho agy-byom" />
+</a>
+
+<sub>Bức tường avatar do [contrib.rocks](https://contrib.rocks) tạo; chỉ hiện những ai có commit. Người báo lỗi và review được ghi công bên dưới.</sub>
+
+Muốn góp mặt? Đọc [Tự build từ mã nguồn & đóng góp](#tự-build-từ-mã-nguồn--đóng-góp); sửa nhỏ, tài liệu hay báo lỗi đều được tính.
+
+<details>
+<summary><strong>Ai đã làm gì</strong></summary>
 
 - [MinhBienK2](https://github.com/MinhBienK2) — hỗ trợ Orchestrator/Executor tùy chọn ([PR #1](https://github.com/minhdevtry/agy-byom/pull/1))
 - [Talya1412](https://github.com/Talya1412) — tùy chọn cấu hình `antigravity.extraOrchestrators` ([PR #3](https://github.com/minhdevtry/agy-byom/pull/3)), mở rộng effort `max`/`ultra` & 979 slot catalog ([PR #13](https://github.com/minhdevtry/agy-byom/pull/13)), định tuyến riêng theo từng chế độ subagent kèm giao diện Studio ([PR #14](https://github.com/minhdevtry/agy-byom/pull/14)), bộ preset mở rộng, discovery phân trang, chuyển cấu hình ẩn bí mật, bảng giá/cắt ngữ cảnh, `byom_models` & gia cố Windows ([PR #18](https://github.com/minhdevtry/agy-byom/pull/18)), self-updater có xác thực SHA-256, rollback cài plugin, `Store.Reload`, bảng giá một phần & Studio song ngữ EN/VI ([PR #27](https://github.com/minhdevtry/agy-byom/pull/27)), hộp thoại xác nhận trong app cho BYOM Studio ([PR #28](https://github.com/minhdevtry/agy-byom/pull/28)), và header session OpenCode Go cùng sửa CI đa hệ điều hành ([PR #32](https://github.com/minhdevtry/agy-byom/pull/32))
@@ -344,6 +381,8 @@ Cảm ơn tất cả những người đã đóng góp code, chẩn đoán kỹ 
 - [NVUAcademy](https://github.com/NVUAcademy) — chẩn đoán lỗi trình cài trên Windows PowerShell 5.1 ([Issue #34](https://github.com/minhdevtry/agy-byom/issues/34))
 - [truongtv22](https://github.com/truongtv22) — định tuyến tiện ích Antigravity cho VS Code (opt-in) ([PR #53](https://github.com/minhdevtry/agy-byom/pull/53))
 - [jinfeng0109](https://github.com/jinfeng0109) — báo lỗi model BYOM biến mất khỏi picker sau `/fork` ([#52](https://github.com/minhdevtry/agy-byom/issues/52))
+
+</details>
 
 ## Tác giả, liên hệ & giấy phép
 

@@ -6,6 +6,9 @@ All notable changes to **agy-byom** are documented here. Format follows
 
 ## [Unreleased]
 
+### Documentation
+- **README (EN/VI) restructured for discovery**: a keyword-led title and opening line, the one-command install right at the top for every OS, a refreshed strengths table, a short "Common questions" section for the things people search for (custom models, OpenRouter/DeepSeek/Ollama, ChatGPT subscription, missing picker models), npm and contributors badges, and a contributor avatar wall. Repository description and homepage updated to match.
+
 ## [1.5.7] - 2026-12-15
 
 ### Added
