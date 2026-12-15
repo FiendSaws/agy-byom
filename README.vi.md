@@ -72,9 +72,17 @@ Chạy `agy-byom doctor`. Bản cài khỏe sẽ thấy gateway đang chạy, se
   ✓ Probe <provider>/<model> OK (746ms)
 ```
 
+Tiếp theo chạy `agy-byom verify`. Lệnh này hỏi thẳng CLI `agy` nó thấy những model nào, một lần qua môi trường của gateway và một lần đúng như shell của bạn sẽ chạy, rồi chỉ cách xử lý nếu thiếu. Nó chỉ đọc trạng thái nên không tốn token. Antigravity App và IDE không liệt kê được ở chế độ headless; với chúng, `verify` hiện trạng thái settings và hook.
+
+```text
+[Picker (agy CLI)] 1.5.31
+  ✓ through the gateway environment: 49 BYOM entries listed, all 9 enabled models found
+  ✓ as typed in this shell        : 49 BYOM entries listed, all 9 enabled models found
+```
+
 Sau đó kiểm hai thứ bạn thực sự nhìn thấy:
 
-1. **Model có trong danh sách**: trong danh sách model của Antigravity, hoặc với CLI thì `agy models` liệt kê các mục `byom/...`.
+1. **Model có trong danh sách**: trong danh sách model của Antigravity, hoặc với CLI thì `agy models` liệt kê các mục `byom/...` (`agy-byom verify` kiểm giúp phần CLI).
 2. **Request đi qua gateway**: gửi "hi" tới model đó; **BYOM Studio → Usage** sẽ đếm request này.
 
 Nếu một trong hai không đạt, [FAQ](docs/FAQ.vi.md) giải thích các nguyên nhân thường gặp (model không hiện, `agy` trơn, lỗi từ provider, proxy).
@@ -227,7 +235,7 @@ Mọi lệnh đều có tiền tố `agy-byom`:
 | `chatgpt <login\|status\|models\|use\|logout>` | Quản lý tài khoản ChatGPT OAuth, xoay vòng pool và model |
 | `agy [--model ...]` | Phiên `agy` CLI tách biệt, định tuyến qua gateway |
 | `sync-antigravity [--remove] [--unlock-orchestrator] [--vscode]` | Áp dụng hoặc gỡ tích hợp trên App 2.0, IDE và CLI |
-| `status` / `doctor [--json]` / `check-update` | Trạng thái chạy, probe upstream và kiểm tra cập nhật |
+| `status` / `doctor [--json] [--no-picker]` / `verify [--json]` / `check-update` | Trạng thái chạy, probe upstream, kiểm tra danh sách model của agy và kiểm tra cập nhật |
 | `update [--check] [--yes] [--force] [--repo owner/repo] [--json]` | Tự cập nhật có xác minh SHA-256, làm mới plugin và khởi động lại dịch vụ |
 | `install` / `uninstall [--purge]` / `install-plugin` | Quản lý dịch vụ, tích hợp và plugin Studio |
 | `mcp` | MCP server stdio hoàn toàn chỉ đọc (`byom_status`, `byom_stats`, `byom_routes`, `byom_models`) |

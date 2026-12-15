@@ -6,6 +6,9 @@ All notable changes to **agy-byom** are documented here. Format follows
 
 ## [Unreleased]
 
+### Added
+- **`agy-byom verify` and a picker check in `doctor`**: runs `agy models` (read-only, no tokens) once with the gateway environment and once with the caller's own environment, then compares the listed `byom/...` entries with the enabled, non-hidden models. It reports which side is broken and the next step: gateway or sync problem (`sync-antigravity`), or a plain `agy` that never received the gateway environment (`agy-byom agy`). `verify` exits non-zero when agy cannot list the models even through the gateway environment; `doctor` shows the same lines but its exit status is unchanged (`doctor --no-picker` skips it, `doctor --json` gains a `picker` object). The App and IDE cannot be listed headlessly and are not probed.
+
 ### Fixed
 - **A `null` `settings.json` no longer panics sync** ([PR #60](https://github.com/minhdevtry/agy-byom/pull/60)): a settings file whose content is the JSON literal `null` decoded to a nil map and made `sync-antigravity` panic when adding `customModelsConfig` (and returned an unwritable map for IDE settings). Both are now treated as an empty document.
 

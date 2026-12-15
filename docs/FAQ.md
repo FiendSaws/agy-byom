@@ -10,6 +10,7 @@ This is the most common problem. Pick the case that matches where you look.
 
 ### In the Antigravity App or IDE
 
+0. Run `agy-byom verify`. It asks the `agy` CLI which models it really lists (through the gateway environment and as typed in your shell) and prints the likely fix. The App and IDE cannot be listed headlessly, so continue below for them.
 1. Run `agy-byom doctor` and read the `[Antigravity ...]` lines. `pending=0` and `inSync=true` mean the settings are applied. If `pending` is above 0, run `agy-byom sync-antigravity`.
 2. Make sure the model is enabled and not hidden: `agy-byom settings` lists hidden models, and `agy-byom settings --unhide <provider>/<model>` shows one again. Hidden models stay routable but never appear in the picker.
 3. Quit Antigravity completely and reopen it. A window reload is not enough, because the shell hook is only read when the app starts.

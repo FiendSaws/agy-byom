@@ -72,9 +72,17 @@ Run `agy-byom doctor`. A healthy install shows a running gateway, in-sync Antigr
   ✓ Probe <provider>/<model> OK (746ms)
 ```
 
+Then run `agy-byom verify`. It asks the `agy` CLI itself which models it lists, once through the gateway environment and once exactly as your shell would run it, and tells you what to do if they are missing. It reads state only, so it costs no tokens. The Antigravity App and IDE cannot be listed headlessly; for them `verify` shows the settings and hook state.
+
+```text
+[Picker (agy CLI)] 1.5.31
+  ✓ through the gateway environment: 49 BYOM entries listed, all 9 enabled models found
+  ✓ as typed in this shell        : 49 BYOM entries listed, all 9 enabled models found
+```
+
 Then check the two things you will actually see:
 
-1. **The model is listed**: in the Antigravity picker, or for the CLI `agy models` shows `byom/...` entries.
+1. **The model is listed**: in the Antigravity picker, or for the CLI `agy models` shows `byom/...` entries (`agy-byom verify` checks this for the CLI).
 2. **A request goes through**: send "hi" to that model; **BYOM Studio → Usage** counts the request.
 
 If either check fails, the [FAQ](docs/FAQ.md) covers the usual causes (model missing from the picker, plain `agy`, provider errors, proxies).
@@ -227,7 +235,7 @@ All commands take the `agy-byom` prefix:
 | `chatgpt <login\|status\|models\|use\|logout>` | Manage ChatGPT OAuth accounts, pool rotation, and models |
 | `agy [--model ...]` | Isolated `agy` CLI session routed through the gateway |
 | `sync-antigravity [--remove] [--unlock-orchestrator] [--vscode]` | Apply or remove integration across App 2.0, IDE, and CLI |
-| `status` / `doctor [--json]` / `check-update` | Live status, upstream probes, and update check |
+| `status` / `doctor [--json] [--no-picker]` / `verify [--json]` / `check-update` | Live status, upstream probes, the agy model-picker check, and update check |
 | `update [--check] [--yes] [--force] [--repo owner/repo] [--json]` | SHA-256 verified self-update, plugin refresh, and service restart |
 | `install` / `uninstall [--purge]` / `install-plugin` | Manage the service, integrations, and Studio plugin |
 | `mcp` | Strictly read-only stdio MCP server (`byom_status`, `byom_stats`, `byom_routes`, `byom_models`) |
