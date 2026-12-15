@@ -6,6 +6,8 @@ All notable changes to **agy-byom** are documented here. Format follows
 
 ## [Unreleased]
 
+## [1.5.8] - 2026-12-15
+
 ### Added
 - **Simplified Chinese (简体中文)**: BYOM Studio has a third language next to EN and VI (`中文` in the header switch; any unknown stored value falls back to English), and the README and FAQ have Chinese editions (`README.zh-CN.md`, `docs/FAQ.zh-CN.md`). The Studio build now checks every locale against `en.json` for missing keys and placeholder mismatches.
 - **`agy-byom restart-antigravity [--yes]`**: quits a running Antigravity App or IDE normally (SIGTERM, `osascript` quit, or `taskkill` without `/F`; nothing is force-killed), clears leftover App language servers, reopens it with the gateway environment, and waits until the App's catalog request reaches the gateway before reporting success. It asks first in a terminal; no answer (closed stdin) counts as no. It refuses to run from a terminal inside Antigravity, since quitting would kill itself. Tested with fakes and live on Linux; the macOS and Windows paths are cross-compiled and parser-tested only.
