@@ -10,7 +10,7 @@ import (
 	"strings"
 )
 
-func platformRestartHost(base string) restartHost {
+func platformRestartHost(base, _ string) restartHost {
 	return restartHost{
 		Find: func() ([]appInstance, error) {
 			out, err := exec.Command("ps", "-axo", "pid=,ppid=,command=").Output()
@@ -23,10 +23,11 @@ func platformRestartHost(base string) restartHost {
 			name := strings.TrimSuffix(filepath.Base(darwinBundle(i.Exe)), ".app")
 			return exec.Command("osascript", "-e", fmt.Sprintf("tell application %q to quit", name)).Run()
 		},
-		Launch: func(i appInstance, _ []string) error {
+		Launch: func(i appInstance, _ []string) (func() bool, error) {
 			// The reopened App resolves the login-shell environment itself, which
-			// is where the agy-byom hook lives.
-			return exec.Command("open", darwinBundle(i.Exe)).Run()
+			// is where the agy-byom hook lives. `open` returns at once, so
+			// whether the App stayed up is not known here.
+			return nil, exec.Command("open", darwinBundle(i.Exe)).Run()
 		},
 	}
 }

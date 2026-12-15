@@ -7,17 +7,21 @@ import (
 	"os/exec"
 	"strconv"
 	"strings"
+	"sync/atomic"
 	"syscall"
 )
 
-func platformRestartHost(base string) restartHost {
+func platformRestartHost(base, logPath string) restartHost {
 	return restartHost{
 		Find:      findLinuxInstances,
 		Quit:      func(i appInstance) error { return syscall.Kill(i.PID, syscall.SIGTERM) },
 		Ancestors: linuxAncestors,
 		Strays:    linuxStrayServers,
 		KillStray: func(pid int) error { return syscall.Kill(pid, syscall.SIGTERM) },
-		Launch:    launchLinux,
+		Remaining: linuxRemaining,
+		Launch: func(i appInstance, env []string) (func() bool, error) {
+			return launchLinux(i, env, logPath)
+		},
 	}
 }
 
@@ -79,17 +83,25 @@ func linuxStrayServers() []int {
 	return out
 }
 
-func launchLinux(i appInstance, env []string) error {
+func launchLinux(i appInstance, env []string, logPath string) (func() bool, error) {
 	cmd := exec.Command(i.Exe, i.Args...)
 	cmd.Env = append(os.Environ(), env...)
 	cmd.SysProcAttr = &syscall.SysProcAttr{Setsid: true}
 	if home, err := os.UserHomeDir(); err == nil {
 		cmd.Dir = home
 	}
-	if err := cmd.Start(); err != nil {
-		return err
+	if logPath != "" {
+		if f, err := os.OpenFile(logPath, os.O_CREATE|os.O_WRONLY|os.O_TRUNC, 0o600); err == nil {
+			cmd.Stdout, cmd.Stderr = f, f
+			defer f.Close() // the child keeps its own descriptor
+		}
 	}
-	return cmd.Process.Release()
+	if err := cmd.Start(); err != nil {
+		return nil, err
+	}
+	var exited atomic.Bool
+	go func() { _ = cmd.Wait(); exited.Store(true) }() // also reaps it: no zombie
+	return exited.Load, nil
 }
 
 // linuxAncestors walks this process's parent chain through /proc.
@@ -105,4 +117,34 @@ func linuxAncestors() []int {
 		pid = statParentPID(string(stat))
 	}
 	return out
+}
+
+// linuxRemaining counts the user's live (non-zombie) processes named
+// "antigravity", helpers included.
+func linuxRemaining() int {
+	entries, err := os.ReadDir("/proc")
+	if err != nil {
+		return 0
+	}
+	n := 0
+	for _, e := range entries {
+		if _, err := strconv.Atoi(e.Name()); err != nil {
+			continue
+		}
+		dir := "/proc/" + e.Name() + "/"
+		comm, err := os.ReadFile(dir + "comm")
+		if err != nil || strings.TrimSpace(string(comm)) != "antigravity" {
+			continue
+		}
+		if st, err := os.Stat(dir); err != nil {
+			continue
+		} else if sys, ok := st.Sys().(*syscall.Stat_t); !ok || int(sys.Uid) != os.Getuid() {
+			continue
+		}
+		if stat, err := os.ReadFile(dir + "stat"); err == nil && statState(string(stat)) == "Z" {
+			continue
+		}
+		n++
+	}
+	return n
 }
