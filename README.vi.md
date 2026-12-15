@@ -29,7 +29,7 @@ Gateway cục bộ và sidecar plugin Antigravity của [minhdevtry](https://git
 **Điều kiện cần**
 
 - Google Antigravity (App 2.x, IDE 2.9+ hoặc CLI `agy`), đã mở và đăng nhập bằng tài khoản Google ít nhất một lần. agy-byom không đụng tới phiên đăng nhập đó.
-- Linux, macOS hoặc Windows, có `curl` (Linux/macOS) hoặc PowerShell (Windows). Không cần cài Go.
+- Linux, macOS hoặc Windows, có `curl` (Linux/macOS), PowerShell (Windows) hoặc Node.js 18+ (mọi hệ điều hành, cho trình cài `npx`). Không cần cài Go.
 - Một nguồn model: API key (OpenRouter, DeepSeek, Anthropic...), tài khoản ChatGPT Subscription, hoặc runtime cục bộ như Ollama.
 - Cổng `24180` trên `127.0.0.1` đang trống.
 
@@ -39,7 +39,13 @@ Gateway cục bộ và sidecar plugin Antigravity của [minhdevtry](https://git
 curl -fsSL https://raw.githubusercontent.com/minhdevtry/agy-byom/main/get.sh | bash
 ```
 
-Trên Windows dùng lệnh PowerShell ở mục [Cài đặt & cập nhật](#cài-đặt--cập-nhật). Trên macOS cần thêm `~/.local/bin` vào `PATH` một lần (cùng mục đó).
+Trên Windows, hoặc bất cứ máy nào có Node.js 18+, có thể dùng trình cài qua npm (cùng các bước kiểm tra, không cần `curl | bash` hay `irm | iex`):
+
+```bash
+npx -y agy-byom@latest install
+```
+
+Xem mục [Cài đặt & cập nhật](#cài-đặt--cập-nhật). Trên macOS cần thêm `~/.local/bin` vào `PATH` một lần (cùng mục đó).
 
 **2. Thêm model** (chọn một)
 
@@ -170,6 +176,14 @@ curl -fsSL https://raw.githubusercontent.com/minhdevtry/agy-byom/main/get.sh | b
 ```powershell
 irm https://raw.githubusercontent.com/minhdevtry/agy-byom/main/get.ps1 | iex
 ```
+
+**Mọi hệ điều hành có Node.js 18+ (trình cài qua npm):**
+
+```bash
+npx -y agy-byom@latest install
+```
+
+Lệnh này làm các bước như hai script trên: tải binary release đúng nền tảng, đối chiếu SHA-256 với `SHA256SUMS.txt` (dừng khi lệch), đặt vào cùng thư mục với script, rồi chạy `install --sync`, `install-plugin` và `doctor`. Không có thư viện phụ thuộc, không có script cài đặt, và chưa ghi gì ra ngoài thư mục cài trước khi checksum khớp. `--binary-only` dừng sau khi tải và kiểm xong. Chi tiết: [packages/npm/agy-byom](packages/npm/agy-byom/README.md).
 
 Trình cài đặt tải [binary release mới nhất](https://github.com/minhdevtry/agy-byom/releases/latest), đối chiếu mã băm SHA-256 với `SHA256SUMS.txt` (dừng lại khi lệch trừ khi đặt `AGY_BYOM_SKIP_CHECKSUM=1`), đăng ký dịch vụ nền chạy thuộc user (`systemd --user` trên Linux, `LaunchAgent` trên macOS, Startup trên Windows), cài plugin BYOM Studio và đồng bộ Antigravity App 2.0, IDE cùng CLI — không patch `Antigravity.app`, `app.asar` hay `language_server`, nên cập nhật gọn gàng như một gateway + plugin bên ngoài mà không cần build lại ứng dụng. Trên Windows, `get.ps1` dừng các tiến trình `agy-byom` đang chạy và dời binary bị khóa sang `agy-byom.exe.old` trước khi thay thế để nâng cấp trực tiếp thành công.
 
