@@ -11,9 +11,9 @@ What it does:
 1. Downloads the release binary for your platform from the matching [GitHub release](https://github.com/minhdevtry/agy-byom/releases).
 2. Verifies its SHA-256 against the release's `SHA256SUMS.txt`. A missing or mismatching checksum aborts the install (override only with `AGY_BYOM_SKIP_CHECKSUM=1`, not recommended).
 3. Installs it to `~/.local/bin` (`%LOCALAPPDATA%\agy-byom\bin` on Windows), the same place as `get.sh` and `get.ps1`.
-4. Runs `agy-byom install --sync`, `agy-byom install-plugin` and `agy-byom doctor`: background service, Antigravity integration, BYOM Studio plugin.
+4. Runs `agy-byom install --sync`, `agy-byom install-plugin`, `agy-byom fix` and `agy-byom doctor`: background service, Antigravity integration, BYOM Studio plugin, then a check that repairs what is safe to repair.
 
-Then open Antigravity and run `agy-byom verify` to check that your models show up.
+Then open Antigravity and run `agy-byom verify` to check that your models show up. Running the same command again updates agy-byom and keeps your config. If something cannot be repaired automatically, `agy-byom report` prepares a redacted report you can send (nothing is sent automatically).
 
 | Option / variable | Effect |
 | --- | --- |

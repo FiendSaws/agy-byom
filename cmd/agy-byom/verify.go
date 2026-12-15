@@ -417,6 +417,9 @@ func cmdVerify(args []string) error {
 		}
 	}
 	if !ok {
+		if !*jsonOut {
+			fmt.Println("\nTry `agy-byom fix` to repair what is safe to repair. If it still fails, `agy-byom report` prepares a redacted report you can send (nothing is sent automatically).")
+		}
 		return errSilent
 	}
 	return nil
