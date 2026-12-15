@@ -6,6 +6,11 @@ All notable changes to **agy-byom** are documented here. Format follows
 
 ## [Unreleased]
 
+## [1.5.9] - 2026-12-15
+
+### Fixed
+- **The npm installer could hang at "Waiting for it to ask the gateway for models..." and leave Antigravity closed.** `restart-antigravity` reopened the App while helper processes of the old copy were still closing; Electron allows one copy, so the new one handed over to the closing one and exited at once. It now waits until every Antigravity process (helpers included) is gone, writes the reopened App's output to `antigravity-relaunch.log` next to the vault, reaps the child (no zombie), and when the App exits within 5 seconds it tries once more, then stops with "open it yourself" and the log path instead of waiting 90 seconds.
+
 ## [1.5.8] - 2026-12-15
 
 ### Added

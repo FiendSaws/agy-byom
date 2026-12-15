@@ -2,7 +2,7 @@
 
 package main
 
-func platformRestartHost(string) restartHost {
+func platformRestartHost(string, string) restartHost {
 	unsupported := func() ([]appInstance, error) { return nil, errRestartUnsupported }
 	return restartHost{Find: unsupported}
 }

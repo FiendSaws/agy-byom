@@ -9,18 +9,21 @@ import (
 )
 
 type fakeApp struct {
-	now        time.Time
-	running    int // Find reports an instance for this many calls, then none (-1: forever)
-	finds      int
-	quitCalls  int
-	quitErr    error
-	strays     []int
-	killed     []int
-	launched   int
-	launchEnv  []string
-	launchErr  error
-	catalogOK  bool
-	catalogErr bool
+	now                 time.Time
+	running             int // Find reports an instance for this many calls, then none (-1: forever)
+	finds               int
+	quitCalls           int
+	quitErr             error
+	strays              []int
+	killed              []int
+	launched            int
+	launchEnv           []string
+	launchErr           error
+	catalogOK           bool
+	catalogErr          bool
+	earlyExits          int // this many launches die right away (single-instance hand-off)
+	remaining           int // helper processes still closing; drops by one per poll
+	launchedWithHelpers bool
 }
 
 func (f *fakeApp) host() restartHost {
@@ -41,10 +44,24 @@ func (f *fakeApp) host() restartHost {
 			f.strays = nil
 			return nil
 		},
-		Launch: func(_ appInstance, env []string) error {
+		Remaining: func() int {
+			n := f.remaining
+			if f.remaining > 0 {
+				f.remaining--
+			}
+			return n
+		},
+		Launch: func(_ appInstance, env []string) (func() bool, error) {
 			f.launched++
 			f.launchEnv = env
-			return f.launchErr
+			if f.remaining > 0 {
+				f.launchedWithHelpers = true
+			}
+			if f.launchErr != nil {
+				return nil, f.launchErr
+			}
+			died := f.launched <= f.earlyExits
+			return func() bool { return died }, nil
 		},
 		WaitCatalog: func(time.Time, time.Duration) (appFetch, bool) {
 			return appFetch{Status: 200, InjectedModels: 49}, f.catalogOK
@@ -179,6 +196,50 @@ func TestRestartLaunchFailureAndUnconfirmed(t *testing.T) {
 	got := runRestart(g.host(), opts(true, true), strings.NewReader(""), &bytes.Buffer{})
 	if got != restartUnchecked || got.failed() {
 		t.Fatalf("unconfirmed catalog must warn, not fail: %v", got)
+	}
+}
+
+func TestRestartWaitsForHelpersBeforeReopening(t *testing.T) {
+	f := &fakeApp{now: time.Unix(1000, 0), running: 1, remaining: 3, catalogOK: true}
+	if got := runRestart(f.host(), opts(true, true), strings.NewReader(""), &bytes.Buffer{}); got != restartDone {
+		t.Fatalf("got %v", got)
+	}
+	if f.launchedWithHelpers {
+		t.Fatal("reopened while old helper processes were still closing")
+	}
+}
+
+func TestRestartRetriesWhenTheReopenedAppExitsAtOnce(t *testing.T) {
+	f := &fakeApp{now: time.Unix(1000, 0), running: 1, earlyExits: 1, catalogOK: true}
+	var out bytes.Buffer
+	if got := runRestart(f.host(), opts(true, true), strings.NewReader(""), &out); got != restartDone || f.launched != 2 {
+		t.Fatalf("got %v launched=%d\n%s", got, f.launched, out.String())
+	}
+	if !strings.Contains(out.String(), "trying once more") {
+		t.Fatalf("retry not reported:\n%s", out.String())
+	}
+
+	g := &fakeApp{now: time.Unix(1000, 0), running: 1, earlyExits: 2, catalogOK: true}
+	o := opts(true, true)
+	o.LaunchLog = "/tmp/x/antigravity-relaunch.log"
+	out.Reset()
+	got := runRestart(g.host(), o, strings.NewReader(""), &out)
+	if got != restartLaunchFailed || g.launched != 2 {
+		t.Fatalf("two early exits must fail fast: got %v launched=%d", got, g.launched)
+	}
+	for _, want := range []string{"closed right after reopening, twice", "Open it yourself", "/tmp/x/antigravity-relaunch.log"} {
+		if !strings.Contains(out.String(), want) {
+			t.Fatalf("missing %q in:\n%s", want, out.String())
+		}
+	}
+}
+
+func TestStatState(t *testing.T) {
+	if got := statState("44651 (antigravity) Z 44576 1 2"); got != "Z" {
+		t.Fatalf("got %q", got)
+	}
+	if got := statState("garbage"); got != "" {
+		t.Fatalf("got %q", got)
 	}
 }
 

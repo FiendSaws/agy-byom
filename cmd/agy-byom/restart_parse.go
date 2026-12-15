@@ -94,3 +94,16 @@ func statParentPID(stat string) int {
 	n, _ := strconv.Atoi(f[1])
 	return n
 }
+
+// statState returns the one-letter state (3rd field) of /proc/<pid>/stat.
+func statState(stat string) string {
+	i := strings.LastIndexByte(stat, ')')
+	if i < 0 {
+		return ""
+	}
+	f := strings.Fields(stat[i+1:])
+	if len(f) == 0 {
+		return ""
+	}
+	return f[0]
+}

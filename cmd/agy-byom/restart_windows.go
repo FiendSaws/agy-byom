@@ -9,7 +9,7 @@ import (
 	"strconv"
 )
 
-func platformRestartHost(base string) restartHost {
+func platformRestartHost(base, _ string) restartHost {
 	return restartHost{
 		Find: func() ([]appInstance, error) {
 			ps := `Get-CimInstance Win32_Process -Filter "Name='Antigravity.exe'" | Select-Object ProcessId,ParentProcessId,ExecutablePath,CommandLine | ConvertTo-Json -Compress`
@@ -27,13 +27,14 @@ func platformRestartHost(base string) restartHost {
 			// No /F: a normal close, so Antigravity can handle save prompts.
 			return exec.Command("taskkill", "/PID", strconv.Itoa(i.PID), "/T").Run()
 		},
-		Launch: func(i appInstance, env []string) error {
+		Launch: func(i appInstance, env []string) (func() bool, error) {
+			// `start` returns at once, so whether the App stayed up is not known here.
 			cmd := exec.Command("cmd", "/c", "start", "", i.Exe)
 			cmd.Env = append(os.Environ(), env...)
 			if err := cmd.Run(); err != nil {
-				return fmt.Errorf("%w", err)
+				return nil, fmt.Errorf("%w", err)
 			}
-			return nil
+			return nil, nil
 		},
 	}
 }

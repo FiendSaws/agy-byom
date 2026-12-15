@@ -8,6 +8,7 @@ import (
 	"io"
 	"net/http"
 	"os"
+	"path/filepath"
 	"strings"
 	"time"
 
@@ -72,6 +73,7 @@ type restartOptions struct {
 	Bundle      string
 	QuitTimeout time.Duration
 	WaitTimeout time.Duration
+	LaunchLog   string // where the reopened App's output goes, for the error message
 }
 
 type restartHost struct {
@@ -80,7 +82,13 @@ type restartHost struct {
 	Ancestors func() []int // pids of this process's parents, where readable
 	Strays    func() []int // App language_servers that outlive the main process
 	KillStray func(int) error
-	Launch    func(appInstance, []string) error
+	// Remaining counts every process of the App family still alive, helpers
+	// included. Electron lets only one copy run: a copy started while the old
+	// one is still closing hands over to it and exits at once.
+	Remaining func() int
+	// Launch starts the App. The returned func reports whether that process
+	// has already exited; nil means the platform cannot tell.
+	Launch func(appInstance, []string) (func() bool, error)
 	// WaitCatalog waits until the App or IDE (not the CLI) asks the gateway for
 	// models at or after since. ok=false means it could not be confirmed.
 	WaitCatalog func(since time.Time, timeout time.Duration) (appFetch, bool)
@@ -183,14 +191,45 @@ func runRestart(h restartHost, o restartOptions, in io.Reader, out io.Writer) re
 		}
 	}
 
+	if h.Remaining != nil {
+		deadline := h.Now().Add(o.QuitTimeout)
+		for h.Remaining() > 0 && h.Now().Before(deadline) {
+			h.Sleep(250 * time.Millisecond)
+		}
+		if n := h.Remaining(); n > 0 {
+			fmt.Fprintf(out, "! %d Antigravity helper process(es) are still closing; reopening anyway.\n", n)
+		}
+	}
+	h.Sleep(time.Second) // let the old copy release its single-instance lock
+
 	env := agyChildEnv(o.Base, o.Bundle)
 	since := h.Now()
 	fmt.Fprintln(out, "==> Reopening Antigravity...")
 	// Reopen the first instance found; one App is what people run, and a second
 	// window of the same App belongs to it.
-	if err := h.Launch(insts[0], env); err != nil {
-		fmt.Fprintf(out, "✗ could not reopen Antigravity: %v\n  Open it yourself from the launcher.\n", err)
-		return restartLaunchFailed
+	for attempt := 1; ; attempt++ {
+		exited, err := h.Launch(insts[0], env)
+		if err != nil {
+			fmt.Fprintf(out, "✗ could not reopen Antigravity: %v\n  Open it yourself from the launcher.\n", err)
+			return restartLaunchFailed
+		}
+		if exited == nil {
+			break
+		}
+		h.Sleep(5 * time.Second)
+		if !exited() {
+			break
+		}
+		if attempt == 2 {
+			fmt.Fprintln(out, "✗ Antigravity closed right after reopening, twice. Open it yourself from the launcher; your models are already synced.")
+			if o.LaunchLog != "" {
+				fmt.Fprintf(out, "  Its output is in %s\n", o.LaunchLog)
+			}
+			return restartLaunchFailed
+		}
+		fmt.Fprintln(out, "! Antigravity closed right after reopening; trying once more...")
+		h.Sleep(3 * time.Second)
+		since = h.Now()
 	}
 	fmt.Fprintln(out, "==> Waiting for it to ask the gateway for models...")
 	f, ok := h.WaitCatalog(since, o.WaitTimeout)
@@ -268,7 +307,11 @@ func cmdRestartAntigravity(args []string) error {
 		return fmt.Errorf("the gateway is not running at %s; run `agy-byom fix` first", base)
 	}
 
-	h := platformRestartHost(base)
+	logPath := ""
+	if dir, err := config.DefaultConfigDir(); err == nil {
+		logPath = filepath.Join(dir, "antigravity-relaunch.log")
+	}
+	h := platformRestartHost(base, logPath)
 	h.WaitCatalog = waitForCatalogFetch(base)
 	h.Sleep, h.Now = time.Sleep, time.Now
 	res := runRestart(h, restartOptions{
@@ -276,6 +319,7 @@ func cmdRestartAntigravity(args []string) error {
 		Interactive: stdinIsTerminal(),
 		Base:        base,
 		Bundle:      existingCertBundle(store.Path()),
+		LaunchLog:   logPath,
 	}, os.Stdin, os.Stdout)
 	if res.failed() {
 		return errSilent
