@@ -10,6 +10,7 @@ Ghi chú riêng từng hệ điều hành: [TROUBLESHOOTING_MACOS.md](TROUBLESHO
 
 ### Trong Antigravity App hoặc IDE
 
+0. Chạy `agy-byom fix` để tự sửa những gì an toàn để sửa, rồi `agy-byom verify` (cả hai cần agy-byom v1.5.7 trở lên; riêng `verify` có từ v1.5.6). Với App và IDE, lệnh cho biết `language_server` đang chạy có nhận URL gateway không (Linux), nó có hỏi gateway danh sách model không, Google có trả lời không và đã thêm bao nhiêu mục BYOM; với CLI thì hỏi thẳng `agy models`. Lệnh in ra cách sửa có khả năng nhất.
 1. Chạy `agy-byom doctor` và đọc các dòng `[Antigravity ...]`. `pending=0` và `inSync=true` nghĩa là settings đã áp dụng. Nếu `pending` lớn hơn 0, chạy `agy-byom sync-antigravity`.
 2. Kiểm tra model đã bật và không bị ẩn: `agy-byom settings` liệt kê các model ẩn, `agy-byom settings --unhide <provider>/<model>` cho hiện lại. Model ẩn vẫn route được nhưng không bao giờ xuất hiện trong danh sách chọn.
 3. Thoát hẳn Antigravity rồi mở lại. Reload cửa sổ là chưa đủ, vì shell hook chỉ được đọc khi ứng dụng khởi động.

@@ -24,6 +24,8 @@ check:
 	node --check scripts/build_studio.mjs
 	bash -n install.sh get.sh
 	bash tests/get_checksum_test.sh
+	for f in packages/npm/agy-byom/bin/*.js packages/npm/agy-byom/lib/*.js; do node --check $$f || exit 1; done
+	cd packages/npm/agy-byom && npm test
 
 setup:
 	bash ./install.sh
