@@ -100,13 +100,17 @@ async function installBinary(opts) {
 }
 
 // The same follow-up steps as get.sh / get.ps1.
-function runSetup(bin, run, log) {
+// restart: quit Antigravity normally and reopen it so it loads the new config
+// (it only reads the shell hook at start). Skipped with --no-restart; the
+// binary itself does nothing when Antigravity is not running.
+function runSetup(bin, run, log, { restart = true } = {}) {
   const steps = [
     ['==> Installing background service & Antigravity integration...', ['install', '--sync'], true],
     ['==> Installing BYOM Studio plugin...', ['install-plugin'], true],
     ['==> Checking and repairing...', ['fix'], false], // older pinned binaries have no `fix`; that is fine
     ['==> Running diagnostics...', ['doctor'], false],
   ];
+  if (restart) steps.push(['==> Reloading Antigravity so it picks up your models...', ['restart-antigravity', '--yes'], false]);
   for (const [title, args, fatal] of steps) {
     log(title);
     const status = run(bin, args);

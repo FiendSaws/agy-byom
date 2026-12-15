@@ -15,6 +15,6 @@
   "bin": { "agy-byom": "bin/agy-byom.js" },
   "files": ["bin/", "lib/", "README.md"],
   "engines": { "node": ">=18" },
-  "scripts": { "test": "node --test test/install.test.js" },
+  "scripts": { "test": "node --test test/install.test.js test/path.test.js" },
   "type": "commonjs"
 }
