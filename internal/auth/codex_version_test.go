@@ -125,3 +125,20 @@ func TestResolveCodexCLIVersionEnvOverride(t *testing.T) {
 		t.Fatalf("ResolveCodexCLIVersion with env = %q, want 0.199.9", got)
 	}
 }
+
+func TestResolveCodexCLIVersionUsesFloorUntilEnabled(t *testing.T) {
+	if codexLookupOn() {
+		t.Fatal("lookup must start disabled")
+	}
+	if got := ResolveCodexCLIVersion(); got != CodexCLIVersion {
+		t.Fatalf("ResolveCodexCLIVersion = %q, want floor %q", got, CodexCLIVersion)
+	}
+	t.Setenv("AGY_BYOM_CODEX_VERSION", "v0.190.2")
+	if got := ResolveCodexCLIVersion(); got != "0.190.2" {
+		t.Fatalf("override = %q, want 0.190.2", got)
+	}
+	t.Setenv("AGY_BYOM_CODEX_VERSION", "0.190.2-beta.1")
+	if got := ResolveCodexCLIVersion(); got != CodexCLIVersion {
+		t.Fatalf("prerelease override = %q, want floor %q", got, CodexCLIVersion)
+	}
+}

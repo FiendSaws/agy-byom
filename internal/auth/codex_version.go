@@ -10,7 +10,6 @@ import (
 	"strconv"
 	"strings"
 	"sync"
-	"testing"
 	"time"
 )
 
@@ -54,10 +53,40 @@ func ResolveCodexCLIVersion() string {
 			return clean
 		}
 	}
-	if testing.Testing() {
+	if !codexLookupOn() {
 		return CodexCLIVersion
 	}
 	return defaultCodexVersionCache.resolve()
+}
+
+// The lookup past the compiled-in floor is off until the gateway turns it on,
+// so tests and one-shot CLI commands never read ~/.codex or reach the network.
+var (
+	codexLookupMu      sync.RWMutex
+	codexLookupEnabled bool
+	codexLookupHTTP    = &http.Client{Timeout: 3 * time.Second}
+)
+
+// EnableCodexVersionLookup lets ResolveCodexCLIVersion use local Codex files
+// and a background npm/GitHub check sent through rt, the gateway's outbound
+// transport, so server.proxyUrl applies. nil keeps Go's default transport.
+func EnableCodexVersionLookup(rt http.RoundTripper) {
+	codexLookupMu.Lock()
+	codexLookupEnabled = true
+	codexLookupHTTP = &http.Client{Timeout: 3 * time.Second, Transport: rt}
+	codexLookupMu.Unlock()
+}
+
+func codexLookupOn() bool {
+	codexLookupMu.RLock()
+	defer codexLookupMu.RUnlock()
+	return codexLookupEnabled
+}
+
+func codexLookupClient() *http.Client {
+	codexLookupMu.RLock()
+	defer codexLookupMu.RUnlock()
+	return codexLookupHTTP
 }
 
 func (c *codexVersionCache) resolve() string {
@@ -163,7 +192,7 @@ func readBoundedRegularFile(path string, maxBytes int64) ([]byte, error) {
 }
 
 func fetchLatestCodexVersionRemote(ctx context.Context) string {
-	client := &http.Client{Timeout: 3 * time.Second}
+	client := codexLookupClient()
 
 	if ver := fetchCodexVersionFromURL(ctx, client, codexNPMLatestURL, func(raw []byte) string {
 		var doc struct {

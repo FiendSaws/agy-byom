@@ -6,6 +6,9 @@ All notable changes to **agy-byom** are documented here. Format follows
 
 ## [Unreleased]
 
+### Fixed
+- **Newer ChatGPT models such as GPT-6.3 Astra were missing for ChatGPT-subscription providers** ([#63](https://github.com/minhdevtry/agy-byom/issues/63)). The ChatGPT Codex backend only offers newer models to newer Codex CLI versions, and agy-byom announced a fixed old one (`0.167.1`). The gateway now announces the newest version it knows: the built-in one (now `0.177.3`), the version of a Codex CLI installed on the machine (`~/.codex`), or the latest release on npm/GitHub, checked in the background every 6 hours through `server.proxyUrl` and skipped with `AGY_BYOM_NO_UPDATE_CHECK=1`. `AGY_BYOM_CODEX_VERSION=X.Y.Z` pins it. Thanks [@nqd2](https://github.com/nqd2) ([#67](https://github.com/minhdevtry/agy-byom/pull/67)).
+
 ## [1.5.9] - 2026-12-15
 
 ### Fixed
