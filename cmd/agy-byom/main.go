@@ -571,9 +571,12 @@ func cmdDoctor(args []string) error {
 	// The picker probe runs `agy models` (read-only, no tokens). It is advisory:
 	// it never changes the doctor exit status; `agy-byom verify` is the gate.
 	var picker *pickerReport
+	var appCheck *appReport
 	if gatewayOnline && !*noPicker {
 		r := probeAgyPicker(context.Background(), cfg, base, existingCertBundle(store.Path()), defaultPickerDeps())
 		picker = &r
+		a := evaluateApp(appInputFn(base, len(expectedPickerModels(cfg))), time.Now())
+		appCheck = &a
 	}
 
 	// The live gateway caches the release check; surface it so a pending
@@ -600,6 +603,7 @@ func cmdDoctor(args []string) error {
 			"endpoint":        base,
 			"probes":          probes,
 			"picker":          picker,
+			"app":             appCheck,
 			"warnings":        dangling,
 			"ok":              !critical,
 		}
@@ -656,6 +660,9 @@ func cmdDoctor(args []string) error {
 			} else {
 				fmt.Printf("  ✗ Probe %v/%v FAILED: %v\n", res["providerId"], res["modelId"], res["error"])
 			}
+		}
+		if appCheck != nil {
+			printAppReport(os.Stdout, *appCheck, time.Now())
 		}
 		if picker != nil {
 			printPickerReport(os.Stdout, *picker)

@@ -12,5 +12,6 @@ func TestMain(m *testing.M) {
 	defaultPickerDeps = func() pickerDeps {
 		return pickerDeps{lookPath: func(string) (string, error) { return "", errors.New("agy disabled in tests") }}
 	}
+	appInputFn = func(string, int) appInput { return appInput{ProcsInspectable: false, FetchesAvailable: false} }
 	os.Exit(m.Run())
 }

@@ -72,7 +72,12 @@ Run `agy-byom doctor`. A healthy install shows a running gateway, in-sync Antigr
   ✓ Probe <provider>/<model> OK (746ms)
 ```
 
-Then run `agy-byom verify`. It asks the `agy` CLI itself which models it lists, once through the gateway environment and once exactly as your shell would run it, and tells you what to do if they are missing. It reads state only, so it costs no tokens. The Antigravity App and IDE cannot be listed headlessly; for them `verify` shows the settings and hook state.
+Then run `agy-byom verify`. It checks the chain that fills the picker and tells you what to do where it breaks:
+
+- **Antigravity App and IDE:** whether the running `language_server` got the gateway URL (Linux), whether it then asked the gateway for the model catalog, whether Google answered, and how many BYOM entries the gateway added. The gateway keeps this record in memory only (client name, time, status, count; no prompts or credentials). The picker itself cannot be read from outside.
+- **`agy` CLI:** it runs `agy models` itself, once through the gateway environment and once exactly as your shell would run it.
+
+It reads state only, so it costs no tokens.
 
 ```text
 [Picker (agy CLI)] 1.5.31

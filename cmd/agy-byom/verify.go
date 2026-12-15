@@ -364,7 +364,11 @@ func cmdVerify(args []string) error {
 		rep = pickerReport{Skipped: true, SkipReason: "gateway is offline"}
 	}
 	pending := len(st.PendingKeys) + len(st.Hub.PendingKeys)
-	ok := gatewayOnline && !rep.Failed() && pending == 0
+	var app appReport
+	if gatewayOnline {
+		app = evaluateApp(appInputFn(base, len(expectedPickerModels(cfg))), time.Now())
+	}
+	ok := gatewayOnline && !rep.Failed() && !app.Failed && pending == 0
 
 	if *jsonOut {
 		out := map[string]any{
@@ -374,6 +378,7 @@ func cmdVerify(args []string) error {
 			"pendingKeys":   pending,
 			"desktopHook":   st.DesktopHook.Installed,
 			"picker":        rep,
+			"app":           app,
 			"hint":          rep.Hint(),
 		}
 		b, _ := json.MarshalIndent(out, "", "  ")
@@ -396,9 +401,15 @@ func cmdVerify(args []string) error {
 		} else {
 			fmt.Println("[Desktop hook]     - not installed (App/IDE need `agy-byom install`)")
 		}
+		if gatewayOnline {
+			printAppReport(os.Stdout, app, time.Now())
+		}
 		printPickerReport(os.Stdout, rep)
-		fmt.Println("The Antigravity App and IDE cannot be listed headlessly. If the checks above pass and the picker is still empty there, quit the app completely and reopen it.")
+		fmt.Println("The App's picker itself cannot be read from outside; the lines above are the chain that fills it. If they all pass and it is still empty, quit Antigravity completely and reopen it.")
+		appUnconfirmed := gatewayOnline && (app.Status == appUnknown || app.Status == appNoRequest)
 		switch {
+		case ok && appUnconfirmed:
+			fmt.Println("\nNothing failed, but the Antigravity App could not be confirmed yet (see above).")
 		case ok && rep.PlainAgyGap():
 			fmt.Println("\nThe gateway side is healthy. Only plain `agy` in this shell is not wired to it (see the hint above).")
 		case ok:

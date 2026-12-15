@@ -72,7 +72,12 @@ Chạy `agy-byom doctor`. Bản cài khỏe sẽ thấy gateway đang chạy, se
   ✓ Probe <provider>/<model> OK (746ms)
 ```
 
-Tiếp theo chạy `agy-byom verify`. Lệnh này hỏi thẳng CLI `agy` nó thấy những model nào, một lần qua môi trường của gateway và một lần đúng như shell của bạn sẽ chạy, rồi chỉ cách xử lý nếu thiếu. Nó chỉ đọc trạng thái nên không tốn token. Antigravity App và IDE không liệt kê được ở chế độ headless; với chúng, `verify` hiện trạng thái settings và hook.
+Tiếp theo chạy `agy-byom verify`. Lệnh này kiểm tra chuỗi đổ model vào danh sách chọn và chỉ cách xử lý ở chỗ bị đứt:
+
+- **Antigravity App và IDE:** tiến trình `language_server` đang chạy có nhận URL của gateway không (Linux), sau đó nó có hỏi gateway danh sách model không, Google có trả lời không, và gateway đã thêm bao nhiêu mục BYOM. Gateway chỉ giữ bản ghi này trong bộ nhớ (tên client, thời điểm, trạng thái, số lần; không có prompt hay thông tin đăng nhập). Bản thân danh sách chọn thì không đọc được từ bên ngoài.
+- **CLI `agy`:** tự chạy `agy models`, một lần qua môi trường của gateway và một lần đúng như shell của bạn sẽ chạy.
+
+Lệnh chỉ đọc trạng thái nên không tốn token.
 
 ```text
 [Picker (agy CLI)] 1.5.31
