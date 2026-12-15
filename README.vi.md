@@ -439,6 +439,7 @@ Muốn góp mặt? Đọc [Tự build từ mã nguồn & đóng góp](#tự-buil
 - [Bascter-Main](https://github.com/Bascter-Main) — proxy đi ra tùy chỉnh `server.proxyUrl` ([PR #30](https://github.com/minhdevtry/agy-byom/pull/30))
 - [Dev-priyaa](https://github.com/Dev-priyaa) — sửa `get.ps1` cho Windows PowerShell 5.1 và file chạy CRLF ([PR #35](https://github.com/minhdevtry/agy-byom/pull/35))
 - [Lookoff-AIMLAPI](https://github.com/Lookoff-AIMLAPI) — preset provider AI/ML API ([PR #33](https://github.com/minhdevtry/agy-byom/pull/33))
+- [underskyapp](https://github.com/underskyapp) — preset provider UnderSky ([PR #65](https://github.com/minhdevtry/agy-byom/pull/65))
 - [ThucVan](https://github.com/ThucVan) — fallback CloudCode sang host phụ khi gặp `429` ([PR #39](https://github.com/minhdevtry/agy-byom/pull/39))
 - [GoodlPlus](https://github.com/GoodlPlus) — giữ chữ ký tool call của Gemini qua Chat Completions ([PR #41](https://github.com/minhdevtry/agy-byom/pull/41))
 - [G0-0000](https://github.com/G0-0000) — cờ reasoning/effort cho `add-provider` ([PR #43](https://github.com/minhdevtry/agy-byom/pull/43)) và `customModels` dạng object theo nhãn cho agy 1.5.30+ ([PR #49](https://github.com/minhdevtry/agy-byom/pull/49))
