@@ -6,6 +6,8 @@ All notable changes to **agy-byom** are documented here. Format follows
 
 ## [Unreleased]
 
+## [1.5.7] - 2026-12-15
+
 ### Added
 - **`agy-byom fix` (also `doctor --fix`)**: checks and repairs what is safe to repair, re-checking each step: restarts a gateway that is down (reinstalling the service if needed), applies pending Antigravity sync (including a missing desktop hook), refreshes an outdated or missing BYOM Studio plugin (release builds only), tightens a vault that other users can read to `0600`, and removes `routing.fallbackOrder` entries that name no configured model (the vault is backed up to `config.json.bak-fix-<time>` first). A dangling single-value routing reference (default, background or multimodal model, tier map) is reported, never rewritten, because that could change which model answers. Exits non-zero when something is left unresolved.
 - **`agy-byom report`**: writes a redacted Markdown report under `reports/` next to the vault and prints a pre-filled GitHub issue link and a `mailto:` link. Nothing is sent automatically. Provider names, URLs, model IDs, keys, tokens, e-mail addresses and the home directory are left out. `fix` and `verify` point to it when something cannot be fixed.
