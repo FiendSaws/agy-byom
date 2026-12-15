@@ -92,6 +92,10 @@ func main() {
 		err = cmdLaunchAgy(args)
 	case "verify":
 		err = cmdVerify(args)
+	case "fix":
+		err = cmdFix(args)
+	case "report":
+		err = cmdReport(args)
 	case "mcp":
 		err = cmdMCP(args)
 	case "hook":
@@ -134,6 +138,8 @@ Usage:
   agy-byom update [--check] [--yes] [--force] [--repo owner/repo] [--json]  Self-update agy-byom from verified GitHub Releases
   agy-byom doctor [--json] [--no-picker]                        Verify vault security, plugin version, Antigravity sync, live upstreams & the agy model picker
   agy-byom verify [--json]                                      Check that agy actually lists your BYOM models (and what to do if it does not)
+  agy-byom fix [--json]                                         Check and repair what is safe to repair: service, sync, plugin, dangling fallback entries, vault permissions
+  agy-byom report [--print]                                     Prepare a redacted problem report you can send (nothing is sent automatically)
   agy-byom install [--sync] [--unlock-orchestrator] [--vscode]  Install background service, refresh the Studio plugin & optionally enable Orchestrator mode / VS Code extension routing
   agy-byom install-plugin [--source ./plugin]        Install BYOM Studio plugin (Sidecar UI, MCP, Rules, Skill)
   agy-byom uninstall [--keep-settings] [--purge]     Remove service (--purge also deletes vault, metrics & plugin)
@@ -520,7 +526,14 @@ func cmdDoctor(args []string) error {
 	cfgPath := fs.String("config", "", "Path to config.json vault")
 	jsonOut := fs.Bool("json", false, "Emit machine-readable JSON diagnostics")
 	noPicker := fs.Bool("no-picker", false, "Skip running `agy models` to check the model picker")
+	fixFirst := fs.Bool("fix", false, "Repair what is safe to repair (like `agy-byom fix`) before diagnosing")
 	_ = fs.Parse(args)
+	if *fixFirst && !*jsonOut {
+		if err := cmdFix([]string{"--config", *cfgPath}); err != nil && !errors.Is(err, errSilent) {
+			return err
+		}
+		fmt.Println()
+	}
 
 	store, err := config.NewStore(*cfgPath)
 	if err != nil {

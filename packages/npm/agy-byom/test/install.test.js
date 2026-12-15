@@ -149,15 +149,16 @@ test('swapIn on Windows keeps the old file as .old and stops nothing when rename
   assert.equal(killed, false);
 });
 
-test('runSetup runs install, install-plugin, doctor and stops on a fatal failure', () => {
+test('runSetup runs install, install-plugin, fix, doctor and stops on a fatal failure', () => {
   const seen = [];
   assert.equal(runSetup('bin', (b, args) => { seen.push(args[0]); return 0; }, quiet), 0);
-  assert.deepEqual(seen, ['install', 'install-plugin', 'doctor']);
+  assert.deepEqual(seen, ['install', 'install-plugin', 'fix', 'doctor']);
 
   const seen2 = [];
   assert.equal(runSetup('bin', (b, args) => { seen2.push(args[0]); return args[0] === 'install' ? 3 : 0; }, quiet), 3);
   assert.deepEqual(seen2, ['install']);
 
   const seen3 = [];
-  assert.equal(runSetup('bin', (b, args) => { seen3.push(args[0]); return args[0] === 'doctor' ? 1 : 0; }, quiet), 0, 'a failing doctor must not fail the install');
+  assert.equal(runSetup('bin', (b, args) => { seen3.push(args[0]); return args[0] === 'doctor' || args[0] === 'fix' ? 1 : 0; }, quiet), 0, 'a failing fix or doctor must not fail the install');
+  assert.deepEqual(seen3, ['install', 'install-plugin', 'fix', 'doctor'], 'doctor still runs after a failing fix');
 });

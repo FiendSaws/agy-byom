@@ -104,6 +104,7 @@ function runSetup(bin, run, log) {
   const steps = [
     ['==> Installing background service & Antigravity integration...', ['install', '--sync'], true],
     ['==> Installing BYOM Studio plugin...', ['install-plugin'], true],
+    ['==> Checking and repairing...', ['fix'], false], // older pinned binaries have no `fix`; that is fine
     ['==> Running diagnostics...', ['doctor'], false],
   ];
   for (const [title, args, fatal] of steps) {
