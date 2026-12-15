@@ -7,8 +7,12 @@ All notable changes to **agy-byom** are documented here. Format follows
 ## [Unreleased]
 
 ### Added
+- **Simplified Chinese (简体中文)**: BYOM Studio has a third language next to EN and VI (`中文` in the header switch; any unknown stored value falls back to English), and the README and FAQ have Chinese editions (`README.zh-CN.md`, `docs/FAQ.zh-CN.md`). The Studio build now checks every locale against `en.json` for missing keys and placeholder mismatches.
 - **`agy-byom restart-antigravity [--yes]`**: quits a running Antigravity App or IDE normally (SIGTERM, `osascript` quit, or `taskkill` without `/F`; nothing is force-killed), clears leftover App language servers, reopens it with the gateway environment, and waits until the App's catalog request reaches the gateway before reporting success. It asks first in a terminal; no answer (closed stdin) counts as no. It refuses to run from a terminal inside Antigravity, since quitting would kill itself. Tested with fakes and live on Linux; the macOS and Windows paths are cross-compiled and parser-tested only.
 - **The npm installer now finishes the job**: after install it adds the install directory to your PATH (shell startup files on Linux/macOS, the user PATH on Windows; `AGY_BYOM_NO_MODIFY_PATH=1` opts out), reloads Antigravity with `restart-antigravity --yes` (`--no-restart` skips), and prints the next steps (add a provider, `agy-byom agy` for plain `agy`, `verify`, `fix`, `report`).
+
+### Documentation
+- **README (EN/VI) restructured for discovery**: a keyword-led title and opening line, the one-command install right at the top for every OS, a refreshed strengths table, a short "Common questions" section for the things people search for (custom models, OpenRouter/DeepSeek/Ollama, ChatGPT subscription, missing picker models), npm and contributors badges, and a contributor avatar wall. Repository description and homepage updated to match.
 
 ## [1.5.7] - 2026-12-15
 
