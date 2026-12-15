@@ -6,11 +6,42 @@ All notable changes to **agy-byom** are documented here. Format follows
 
 ## [Unreleased]
 
+## [1.5.9] - 2026-12-15
+
+### Fixed
+- **The npm installer could hang at "Waiting for it to ask the gateway for models..." and leave Antigravity closed.** `restart-antigravity` reopened the App while helper processes of the old copy were still closing; Electron allows one copy, so the new one handed over to the closing one and exited at once. It now waits until every Antigravity process (helpers included) is gone, writes the reopened App's output to `antigravity-relaunch.log` next to the vault, reaps the child (no zombie), and when the App exits within 5 seconds it tries once more, then stops with "open it yourself" and the log path instead of waiting 90 seconds.
+
+## [1.5.8] - 2026-12-15
+
+### Added
+- **Simplified Chinese (简体中文)**: BYOM Studio has a third language next to EN and VI (`中文` in the header switch; any unknown stored value falls back to English), and the README and FAQ have Chinese editions (`README.zh-CN.md`, `docs/FAQ.zh-CN.md`). The Studio build now checks every locale against `en.json` for missing keys and placeholder mismatches.
+- **`agy-byom restart-antigravity [--yes]`**: quits a running Antigravity App or IDE normally (SIGTERM, `osascript` quit, or `taskkill` without `/F`; nothing is force-killed), clears leftover App language servers, reopens it with the gateway environment, and waits until the App's catalog request reaches the gateway before reporting success. It asks first in a terminal; no answer (closed stdin) counts as no. It refuses to run from a terminal inside Antigravity, since quitting would kill itself. Tested with fakes and live on Linux; the macOS and Windows paths are cross-compiled and parser-tested only.
+- **The npm installer now finishes the job**: after install it adds the install directory to your PATH (shell startup files on Linux/macOS, the user PATH on Windows; `AGY_BYOM_NO_MODIFY_PATH=1` opts out), reloads Antigravity with `restart-antigravity --yes` (`--no-restart` skips), and prints the next steps (add a provider, `agy-byom agy` for plain `agy`, `verify`, `fix`, `report`).
+
+### Documentation
+- **README (EN/VI) restructured for discovery**: a keyword-led title and opening line, the one-command install right at the top for every OS, a refreshed strengths table, a short "Common questions" section for the things people search for (custom models, OpenRouter/DeepSeek/Ollama, ChatGPT subscription, missing picker models), npm and contributors badges, and a contributor avatar wall. Repository description and homepage updated to match.
+
+## [1.5.7] - 2026-12-15
+
+### Added
+- **`agy-byom fix` (also `doctor --fix`)**: checks and repairs what is safe to repair, re-checking each step: restarts a gateway that is down (reinstalling the service if needed), applies pending Antigravity sync (including a missing desktop hook), refreshes an outdated or missing BYOM Studio plugin (release builds only), tightens a vault that other users can read to `0600`, and removes `routing.fallbackOrder` entries that name no configured model (the vault is backed up to `config.json.bak-fix-<time>` first). A dangling single-value routing reference (default, background or multimodal model, tier map) is reported, never rewritten, because that could change which model answers. Exits non-zero when something is left unresolved.
+- **`agy-byom report`**: writes a redacted Markdown report under `reports/` next to the vault and prints a pre-filled GitHub issue link and a `mailto:` link. Nothing is sent automatically. Provider names, URLs, model IDs, keys, tokens, e-mail addresses and the home directory are left out. `fix` and `verify` point to it when something cannot be fixed.
+- The npm installer now also runs `fix` after installing, so one command installs, enables and repairs.
+- **npm installer package** (`packages/npm/agy-byom`, published as `agy-byom` on npm): `npx -y agy-byom@latest install` downloads the release binary for the platform, verifies its SHA-256 against `SHA256SUMS.txt` (fails closed, like `get.sh`/`get.ps1`), installs it to the same directory the scripts use, then runs `install --sync`, `install-plugin` and `doctor`. It has no dependencies and no install scripts, downloads next to the destination instead of the temp directory, and swaps a running `agy-byom.exe` aside on Windows (stopping the process only if the rename fails). `--binary-only` stops after the verified download. Other commands run the installed binary. Tested on Linux, macOS and Windows in CI.
+
+## [1.5.6] - 2026-12-15
+
+### Added
+- **`agy-byom verify` and a picker check in `doctor`**: runs `agy models` (read-only, no tokens) once with the gateway environment and once with the caller's own environment, then compares the listed `byom/...` entries with the enabled, non-hidden models. It reports which side is broken and the next step: gateway or sync problem (`sync-antigravity`), or a plain `agy` that never received the gateway environment (`agy-byom agy`). `verify` exits non-zero when agy cannot list the models even through the gateway environment; `doctor` shows the same lines but its exit status is unchanged (`doctor --no-picker` skips it, `doctor --json` gains a `picker` object). For the desktop App and IDE the picker itself cannot be read from outside, so `verify` checks the chain that fills it: whether the running `language_server` has the gateway URL in its environment (Linux), and whether it asked the gateway for the model catalog, with Google's status and the number of BYOM entries added. To support this the gateway keeps an in-memory record per client (User-Agent, time, status, count; no prompts or credentials), served at `GET /api/v1/catalog/fetches`. Requests from the `agy` CLI are not counted as proof for the App. On macOS and Windows the process environment is not inspected; only the gateway record is used.
+
 ### Fixed
 - **A `null` `settings.json` no longer panics sync** ([PR #60](https://github.com/minhdevtry/agy-byom/pull/60)): a settings file whose content is the JSON literal `null` decoded to a nil map and made `sync-antigravity` panic when adding `customModelsConfig` (and returned an unwritable map for IDE settings). Both are now treated as an empty document.
 
 ### Documentation
+- **Quickstart, Prerequisites and Verify at the top of the README (EN/VI)** and a new FAQ (`docs/FAQ.md`, `docs/FAQ.vi.md`) covering the repeated problems: models missing from the picker (App/IDE, plain `agy` CLI, `/fork`, missing ChatGPT models), `api key is required for Google AI backend`, HTTP 400/401/403 and fallback surprises, proxies, installer and update-check errors.
 - Architecture notes for the Fallback Policy, Hidden Models, the Outbound Proxy, the `agy` 1.5.30 `customModels` shape and the `agy-byom agy` launch environment; new glossary terms (Hidden Model, Fallback Policy, Payload Error, Fallback Storm, Outbound Proxy, Env Hook); and ADR 0003 recording why payload-error fallbacks are capped at two attempts.
+
+Thanks to [G0-0000](https://github.com/G0-0000) ([#62](https://github.com/minhdevtry/agy-byom/issues/62)) and [fireboykm00](https://github.com/fireboykm00) ([#63](https://github.com/minhdevtry/agy-byom/issues/63)), whose reports shaped the new FAQ entries.
 
 ## [1.5.5] - 2026-12-14
 

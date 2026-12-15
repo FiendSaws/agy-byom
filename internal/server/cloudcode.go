@@ -52,6 +52,7 @@ type catalogSnapshot struct {
 	occupiedKeys map[string]bool
 	usedSlots    map[string]bool
 	useGrouped   bool
+	injected     int // BYOM catalog entries added to this response
 }
 
 func newCloudCodeClient() *cloudCodeClient {
@@ -233,9 +234,14 @@ func (s *Server) handleCloudCode(w http.ResponseWriter, r *http.Request) {
 	if r.Method == http.MethodPost {
 		switch r.URL.Path {
 		case "/v1internal:fetchAvailableModels":
-			s.proxyUpstreamAndMutateJSON(w, r, upstreams, true, func(doc map[string]any, cfg config.Config) {
-				s.cloudCode.setCatalogSnapshot(injectBYOMModelsIntoCatalog(doc, cfg))
+			rec := &statusCapture{ResponseWriter: w}
+			injected := 0
+			s.proxyUpstreamAndMutateJSON(rec, r, upstreams, true, func(doc map[string]any, cfg config.Config) {
+				snap := injectBYOMModelsIntoCatalog(doc, cfg)
+				injected = snap.injected
+				s.cloudCode.setCatalogSnapshot(snap)
 			})
+			s.catalogFetches.record(r.UserAgent(), rec.code(), injected, time.Now())
 			return
 		case "/v1internal:listExperiments":
 			s.proxyUpstreamAndMutateJSON(w, r, upstreams, true, func(doc map[string]any, cfg config.Config) {
@@ -805,6 +811,7 @@ func injectOrdinaryBYOMCatalog(doc map[string]any, cfg config.Config) catalogSna
 		occupiedKeys: occupiedKeys,
 		usedSlots:    usedSlots,
 		useGrouped:   useGrouped,
+		injected:     len(res.addedKeys),
 	}
 }
 
