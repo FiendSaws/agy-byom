@@ -124,6 +124,11 @@ func New(store *config.Store, tel *telemetry.Store) *Server {
 	accountsPath := auth.DefaultChatGPTAccountsPath(filepath.Dir(store.Path()))
 	s.siwc = auth.NewSIWCManager(accountsPath, s.httpClient)
 	auth.SetKiroTransport(s.httpClient.Transport)
+	if updateCheckAutoStartEnabled() {
+		// Follow newer Codex CLI releases so ChatGPT keeps offering new models
+		// (#63); tests stay on the compiled-in version.
+		auth.EnableCodexVersionLookup(s.httpClient.Transport)
+	}
 	auth.SetKiroAccountPath(filepath.Join(filepath.Dir(store.Path()), "kiro", "kiro-auth-token.json"))
 	s.kiroSignIn = auth.NewKiroSignIn()
 
