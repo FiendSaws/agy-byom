@@ -298,7 +298,7 @@ agy-byom detect-local --add --sync
 - **npm 安装器：** 无依赖、无安装脚本；校验和通过之前不会在安装目录之外写入任何内容；`--binary-only` 会在下载并校验后停止。详情：[packages/npm/agy-byom](packages/npm/agy-byom/README.md)。
 - **macOS：** 把 `~/.local/bin` 加入 `PATH`（只需一次）：`echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.zshrc && source ~/.zshrc`。服务、hook 或 TLS 问题：[docs/TROUBLESHOOTING_MACOS.md](docs/TROUBLESHOOTING_MACOS.md)。
 - **Windows：** `get.ps1` 会先停止正在运行的 `agy-byom` 进程，并把被锁定的二进制暂存为 `agy-byom.exe.old`，然后再替换。
-- **Windows 正常启动：** Windows 上 Antigravity 没有登录 shell 可读，所以安装器会把 `CLOUD_CODE_URL`、`GOOGLE_GEMINI_BASE_URL`、`AICODE_ENDPOINT_URL`（未设置密钥时还有 `GEMINI_API_KEY=agy-byom-local`）写入用户环境变量。从开始菜单、任务栏或新终端启动的 App、IDE 和 `agy` 都会走网关；原生模型照常直达 Google。你自己设置的值会保留。网关停止时 Antigravity 不显示任何模型，因此启动项会在登录时启动网关。`agy-byom uninstall` 会移除这些变量；在 `agy-byom sync-antigravity` 前设置 `AGY_BYOM_NO_USER_ENV=1` 可关闭此功能。
+- **Windows 正常启动：** Windows 上 Antigravity 没有登录 shell 可读，所以安装器会把 `CLOUD_CODE_URL`、`GOOGLE_GEMINI_BASE_URL`、`AICODE_ENDPOINT_URL`（未设置密钥时还有 `GEMINI_API_KEY=agy-byom-local`）写入用户环境变量。从开始菜单、任务栏或新终端启动的 App、IDE 和 `agy` 都会走网关；原生模型照常直达 Google。你自己设置的值会保留。与 Linux/macOS 的钩子一样，这些变量只在网关运行时存在：网关启动时写入、停止时移除，所以网关未运行时打开 Antigravity，效果与未安装 agy-byom 相同。`agy-byom uninstall` 会移除这些变量；在 `agy-byom sync-antigravity` 前设置 `AGY_BYOM_NO_USER_ENV=1` 可关闭此功能。
 
 **自更新**（经 SHA-256 校验；替换二进制、刷新插件、重新同步 Antigravity、重启服务）：
 

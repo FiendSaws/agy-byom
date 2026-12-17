@@ -191,6 +191,15 @@ func cmdServe(args []string) error {
 	}
 	dualLn := server.WrapDualListener(ln, tlsCfg)
 
+	// Windows: Antigravity has no shell hook to check the gateway at launch,
+	// so the gateway itself puts its URL in the user environment while it
+	// runs and takes it out on a clean stop.
+	releaseUserEnv, envErr := antigravity.ClaimWindowsUserEnv(cfg)
+	if envErr != nil {
+		fmt.Fprintf(os.Stderr, "! Warning: could not update the Windows user environment: %v\n", envErr)
+	}
+	defer releaseUserEnv()
+
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 

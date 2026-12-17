@@ -2,8 +2,13 @@ package antigravity
 
 import (
 	"fmt"
+	"net/http"
 	"os"
+	"runtime"
 	"strings"
+	"time"
+
+	"agy-byom/internal/config"
 )
 
 // Windows has no login shell for Antigravity to read (its login-shell
@@ -15,11 +20,15 @@ import (
 // with no shortcut. Native models keep working: the gateway passes the
 // requests it does not serve through to Google with the user's own sign-in.
 //
-// Unlike the POSIX hook, which checks /healthz before exporting anything, the
-// user environment is static: while the gateway is stopped Antigravity gets no
-// model list. The Startup launcher starts the gateway at login, and
-// AGY_BYOM_NO_USER_ENV=1 (or removing every BYOM model, or `agy-byom
-// uninstall`) takes the variables out again.
+// Like the POSIX hook, which checks /healthz each time Antigravity starts,
+// the variables are only there while the gateway runs: `agy-byom serve`
+// writes them once it listens (ClaimWindowsUserEnv) and takes them out when it
+// stops, and sync only writes them while the gateway answers. So Antigravity
+// opened while the gateway is stopped gets its native models from Google as
+// if agy-byom were not installed. A gateway that crashes or is killed leaves
+// them until it starts again (the Startup launcher starts it at login).
+// AGY_BYOM_NO_USER_ENV=1, removing every BYOM model, or `agy-byom uninstall`
+// takes them out.
 
 // winEnvOwnerVar records the gateway URL agy-byom wrote, so a later port
 // change or uninstall only touches values agy-byom set itself.
@@ -161,4 +170,32 @@ func syncWindowsUserEnv(base string, install bool) (kept []string, err error) {
 func windowsUserEnvActive() bool {
 	user, err := readWinEnv(false, []string{"CLOUD_CODE_URL", winEnvOwnerVar})
 	return err == nil && user["CLOUD_CODE_URL"] != "" && user["CLOUD_CODE_URL"] == user[winEnvOwnerVar]
+}
+
+// gatewayAnswers reports whether the gateway at base answers /healthz.
+var gatewayAnswers = func(base string) bool {
+	c := &http.Client{Timeout: time.Second}
+	resp, err := c.Get(base + "/healthz")
+	if err != nil {
+		return false
+	}
+	resp.Body.Close()
+	return resp.StatusCode == http.StatusOK
+}
+
+// ClaimWindowsUserEnv is called by `agy-byom serve` once it listens: on
+// Windows it points the user environment at the gateway (when BYOM is in use)
+// and returns a release func for a clean shutdown that takes it out again, so
+// Antigravity started while the gateway is stopped uses Google directly.
+// Elsewhere it does nothing.
+func ClaimWindowsUserEnv(cfg config.Config) (release func(), err error) {
+	if runtime.GOOS != "windows" {
+		return func() {}, nil
+	}
+	return claimWinEnv(cfg)
+}
+
+func claimWinEnv(cfg config.Config) (func(), error) {
+	_, err := syncWindowsUserEnv(EndpointBase(cfg), needsCloudCodeHook(cfg))
+	return func() { _, _ = syncWindowsUserEnv("", false) }, err
 }

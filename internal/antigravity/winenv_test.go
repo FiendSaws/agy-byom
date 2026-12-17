@@ -4,6 +4,8 @@ import (
 	"reflect"
 	"strings"
 	"testing"
+
+	"agy-byom/internal/config"
 )
 
 const testBase = "http://127.0.0.1:24180"
@@ -124,5 +126,29 @@ func TestSyncWindowsUserEnvRoundTrip(t *testing.T) {
 		if strings.HasPrefix(n, "AGY_BYOM") {
 			t.Fatalf("owner mark left behind: %v", user)
 		}
+	}
+}
+
+func TestClaimWinEnvFollowsTheGatewayLifetime(t *testing.T) {
+	user := map[string]string{}
+	fakeWinEnv(t, user)
+
+	cfg := config.DefaultConfig()
+	cfg.Antigravity.UnlockOrchestrator = true
+	release, err := claimWinEnv(cfg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if user["CLOUD_CODE_URL"] != EndpointBase(cfg) || !windowsUserEnvActive() {
+		t.Fatalf("a running gateway must claim the user environment: %v", user)
+	}
+	release()
+	if len(user) != 0 {
+		t.Fatalf("a clean stop must leave nothing, so Antigravity falls back to Google: %v", user)
+	}
+
+	cfg.Antigravity.UnlockOrchestrator = false
+	if _, err := claimWinEnv(cfg); err != nil || len(user) != 0 {
+		t.Fatalf("no BYOM in use, nothing to claim: %v %v", user, err)
 	}
 }

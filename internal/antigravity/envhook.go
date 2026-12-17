@@ -204,8 +204,9 @@ func InstallDesktopHook(cfg config.Config) (DesktopHookStatus, error) {
 			return DesktopHookStatus{}, err
 		}
 		// Not fatal: the launcher still works when the user environment
-		// cannot be written.
-		kept, uerr := syncWindowsUserEnv(baseURL, true)
+		// cannot be written. Only while the gateway answers: the running
+		// gateway writes it at start and takes it out when it stops.
+		kept, uerr := syncWindowsUserEnv(baseURL, gatewayAnswers(baseURL))
 		st := GetDesktopHookStatus()
 		st.UserEnvKept = kept
 		if uerr != nil {
