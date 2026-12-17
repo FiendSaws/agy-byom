@@ -77,13 +77,30 @@ type appReport struct {
 // about whether the desktop App or IDE got its catalog.
 func isCLIUserAgent(ua string) bool { return strings.Contains(strings.ToLower(ua), "/cli/") }
 
-// newestFetch returns the most recent catalog request from the App or IDE at
-// or after since, ignoring the agy CLI.
+// isEditorMainUserAgent recognises the Antigravity IDE's Electron main process
+// ("antigravity/2.10.0 windows/amd64 google-api-nodejs-client/10.3.0"). It
+// reads the jetski.cloudCodeUrl setting and asks for the catalog, but the model
+// picker is filled by the agent hub (agy --hub, "antigravity/hub/..."), which
+// only reaches the gateway through its environment. Counting this request
+// reported "ok" while the picker was empty (#84, #85).
+func isEditorMainUserAgent(ua string) bool {
+	return strings.Contains(strings.ToLower(ua), "google-api-nodejs-client")
+}
+
+// newestFetch returns the most recent catalog request at or after since from a
+// process that fills the App or IDE model picker, ignoring the agy CLI and the
+// IDE's Electron main process.
 func newestFetch(fetches []appFetch, since time.Time) *appFetch {
+	return newestFetchWhere(fetches, since, func(ua string) bool {
+		return !isCLIUserAgent(ua) && !isEditorMainUserAgent(ua)
+	})
+}
+
+func newestFetchWhere(fetches []appFetch, since time.Time, keep func(ua string) bool) *appFetch {
 	var newest *appFetch
 	for i := range fetches {
 		f := &fetches[i]
-		if f.At.Before(since) || isCLIUserAgent(f.UserAgent) {
+		if f.At.Before(since) || !keep(f.UserAgent) {
 			continue
 		}
 		if newest == nil || f.At.After(newest.At) {
@@ -132,6 +149,10 @@ func evaluateApp(in appInput, now time.Time) appReport {
 	f := newestFetch(in.Fetches, since)
 	if f == nil {
 		switch {
+		case newestFetchWhere(in.Fetches, since, isEditorMainUserAgent) != nil:
+			rep.Status, rep.Failed = appNoRequest, true
+			rep.Detail = "the Antigravity IDE window asked the gateway for models, but its agent hub (which fills the model picker) did not"
+			rep.Hint = "The IDE was started without CLOUD_CODE_URL in its environment, so its agent hub asks Google directly. Run `agy-byom restart-antigravity` (or quit the IDE completely and reopen it). On Windows, `agy-byom sync-antigravity` writes the variable to your user environment first; programs started before that keep the old environment."
 		case in.ProcsInspectable && in.GatewayStarted.After(since):
 			rep.Status = appUnknown
 			rep.Detail = "the gateway restarted after the app started, so the app's first request is not on record"

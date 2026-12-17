@@ -298,6 +298,7 @@ Cài đặt và cập nhật dùng chung một lệnh: xem [Cài đặt chỉ m�
 - **Trình cài qua npm:** không phụ thuộc gói nào, không có script cài đặt; không ghi gì ngoài thư mục cài trước khi checksum đạt; `--binary-only` dừng sau bước tải và kiểm. Chi tiết: [packages/npm/agy-byom](packages/npm/agy-byom/README.md).
 - **macOS:** thêm `~/.local/bin` vào `PATH` một lần: `echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.zshrc && source ~/.zshrc`. Lỗi service, hook hay TLS: [docs/TROUBLESHOOTING_MACOS.md](docs/TROUBLESHOOTING_MACOS.md).
 - **Windows:** `get.ps1` dừng các tiến trình `agy-byom` đang chạy và chuyển binary đang bị khóa thành `agy-byom.exe.old` trước khi thay.
+- **Windows, mở bình thường:** Windows không có login shell để Antigravity đọc, nên bộ cài ghi `CLOUD_CODE_URL`, `GOOGLE_GEMINI_BASE_URL`, `AICODE_ENDPOINT_URL` (và `GEMINI_API_KEY=agy-byom-local` khi chưa có key) vào biến môi trường của user. App, IDE và `agy` mở từ Start menu, taskbar hay terminal mới đều đi qua gateway; model gốc vẫn đi thẳng tới Google. Giá trị bạn tự đặt được giữ nguyên. Khi gateway tắt, Antigravity không có model nào, nên mục Startup bật gateway lúc đăng nhập. `agy-byom uninstall` gỡ các biến này; đặt `AGY_BYOM_NO_USER_ENV=1` trước `agy-byom sync-antigravity` để tắt.
 
 **Tự cập nhật** (kiểm SHA-256; thay binary, làm mới plugin, đồng bộ lại Antigravity, khởi động lại service):
 

@@ -1203,9 +1203,9 @@ func cmdLaunchAgy(args []string) error {
 		resp.Body.Close()
 	}
 
-	agyBin, err := exec.LookPath("agy")
+	agyBin, err := lookPathAgy("agy")
 	if err != nil {
-		return fmt.Errorf("`agy` CLI not found in PATH: %w", err)
+		return fmt.Errorf("`agy` CLI not found in PATH or ~/.gemini/bin: %w", err)
 	}
 
 	finalArgs := append([]string{}, args...)

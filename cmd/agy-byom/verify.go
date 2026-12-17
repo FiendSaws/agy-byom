@@ -10,6 +10,7 @@ import (
 	"net/http"
 	"os"
 	"os/exec"
+	"runtime"
 	"strings"
 	"sync"
 	"time"
@@ -227,7 +228,7 @@ type pickerDeps struct {
 
 func (d pickerDeps) withDefaults() pickerDeps {
 	if d.lookPath == nil {
-		d.lookPath = exec.LookPath
+		d.lookPath = lookPathAgy
 	}
 	if d.environ == nil {
 		d.environ = os.Environ
@@ -268,7 +269,7 @@ func probeAgyPicker(ctx context.Context, cfg config.Config, base, bundlePath str
 	deps = deps.withDefaults()
 	bin, err := deps.lookPath("agy")
 	if err != nil {
-		return pickerReport{Skipped: true, SkipReason: "`agy` CLI not found in PATH (App/IDE-only install)"}
+		return pickerReport{Skipped: true, SkipReason: "`agy` CLI not found in PATH or ~/.gemini/bin (App-only install)"}
 	}
 	rep := pickerReport{Agy: bin}
 	ctx, cancel := context.WithTimeout(ctx, pickerProbeTimeout)
@@ -377,6 +378,7 @@ func cmdVerify(args []string) error {
 			"endpoint":      base,
 			"pendingKeys":   pending,
 			"desktopHook":   st.DesktopHook.Installed,
+			"userEnv":       st.DesktopHook.UserEnv,
 			"picker":        rep,
 			"app":           app,
 			"hint":          rep.Hint(),
@@ -400,6 +402,13 @@ func cmdVerify(args []string) error {
 			fmt.Printf("[Desktop hook]     ✓ %s\n", st.DesktopHook.EnvFile)
 		} else {
 			fmt.Println("[Desktop hook]     - not installed (App/IDE need `agy-byom install`)")
+		}
+		if runtime.GOOS == "windows" {
+			if st.DesktopHook.UserEnv {
+				fmt.Println("[User environment] ✓ CLOUD_CODE_URL points at the gateway, so Antigravity started from the Start menu uses it")
+			} else {
+				fmt.Println("[User environment] ✗ CLOUD_CODE_URL is not set to the gateway: Antigravity started from the Start menu skips it (run `agy-byom sync-antigravity`)")
+			}
 		}
 		if gatewayOnline {
 			printAppReport(os.Stdout, app, time.Now())

@@ -8,7 +8,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { assetName, defaultBinDir } = require('../lib/platform');
 const { parseSums } = require('../lib/checksum');
-const { installBinary, runSetup, releaseBase, swapIn } = require('../lib/install');
+const { installBinary, runSetup, releaseBase, swapIn, removeOldBinaries } = require('../lib/install');
 
 const sha = (buf) => crypto.createHash('sha256').update(buf).digest('hex');
 const quiet = () => {};
@@ -165,4 +165,19 @@ test('runSetup runs install, install-plugin, fix, doctor, restart and stops on a
   const seen3 = [];
   assert.equal(runSetup('bin', (b, args) => { seen3.push(args[0]); return ['doctor', 'fix', 'restart-antigravity'].includes(args[0]) ? 1 : 0; }, quiet), 0, 'a failing fix, doctor or restart must not fail the install');
   assert.deepEqual(seen3, ['install', 'install-plugin', 'fix', 'doctor', 'restart-antigravity'], 'later steps still run after a failing one');
+});
+
+test('removeOldBinaries skips a locked .old instead of aborting the install', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'agy-byom-old-'));
+  for (const f of ['agy-byom.exe', 'agy-byom.exe.old', 'agy-byom.exe.old.1-2', 'other.txt']) {
+    fs.writeFileSync(path.join(dir, f), 'x');
+  }
+  const locked = path.join(dir, 'agy-byom.exe.old');
+  const rm = (p, o) => {
+    if (p === locked) throw Object.assign(new Error('EPERM: operation not permitted, unlink'), { code: 'EPERM' });
+    fs.rmSync(p, o);
+  };
+  assert.doesNotThrow(() => removeOldBinaries(dir, rm));
+  assert.deepEqual(fs.readdirSync(dir).sort(), ['agy-byom.exe', 'agy-byom.exe.old', 'other.txt']);
+  fs.rmSync(dir, { recursive: true, force: true });
 });

@@ -12,7 +12,9 @@ import (
 func platformRestartHost(base, _ string) restartHost {
 	return restartHost{
 		Find: func() ([]appInstance, error) {
-			ps := `Get-CimInstance Win32_Process -Filter "Name='Antigravity.exe'" | Select-Object ProcessId,ParentProcessId,ExecutablePath,CommandLine | ConvertTo-Json -Compress`
+			// The Desktop App and the VS Code-based Antigravity IDE; the IDE's
+			// hub (agy.exe --hub) inherits the environment of the IDE process.
+			ps := `Get-CimInstance Win32_Process -Filter "Name='Antigravity.exe' OR Name='Antigravity IDE.exe'" | Select-Object ProcessId,ParentProcessId,ExecutablePath,CommandLine | ConvertTo-Json -Compress`
 			out, err := exec.Command("powershell", "-NoProfile", "-NonInteractive", "-Command", ps).Output()
 			if err != nil {
 				return nil, err

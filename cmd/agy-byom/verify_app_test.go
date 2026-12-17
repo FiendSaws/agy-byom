@@ -91,6 +91,25 @@ func TestEvaluateAppCLISuccessDoesNotHideAppFailure(t *testing.T) {
 	}
 }
 
+// Reported on Windows with Antigravity IDE 2.10 (#84, #85): started from the
+// Start menu, the IDE window's main process asked the gateway (via the
+// jetski.cloudCodeUrl setting) while the hub that fills the picker asked Google.
+func TestEvaluateAppIgnoresIDEWindowRequest(t *testing.T) {
+	const ideMainUA = "antigravity/2.10.0 windows/amd64 google-api-nodejs-client/10.3.0"
+	const hubUA = "antigravity/hub/2.40.1 (aidev_client; os_type=windows; arch=amd64; cl=1044443475)"
+	in := appInput{ProcsInspectable: false, FetchesAvailable: true, GatewayStarted: ago(time.Hour), Expected: 9,
+		Fetches: []appFetch{{At: ago(time.Minute), UserAgent: ideMainUA, Status: 200, InjectedModels: 26, Count: 1}}}
+	got := evaluateApp(in, appNow)
+	if got.Status != appNoRequest || !got.Failed || !strings.Contains(got.Hint, "restart-antigravity") {
+		t.Fatalf("the IDE window's request must not count as the picker's: %+v", got)
+	}
+
+	in.Fetches = append(in.Fetches, appFetch{At: ago(2 * time.Minute), UserAgent: hubUA, Status: 200, InjectedModels: 26, Count: 1})
+	if got := evaluateApp(in, appNow); got.Status != appOK || got.Fetch.UserAgent != hubUA {
+		t.Fatalf("the hub's request is the one that counts: %+v", got)
+	}
+}
+
 func TestParseLanguageServerFlags(t *testing.T) {
 	cmd := "/x/language_server\x00--standalone\x00--override_ide_name\x00antigravity\x00--subclient_type\x00hub\x00--override_ide_version\x002.38.0"
 	if got := languageServerFlavor(cmd); got != "antigravity hub 2.38.0" {
