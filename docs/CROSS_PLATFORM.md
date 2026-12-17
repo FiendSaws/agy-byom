@@ -91,12 +91,12 @@
    agy-byom.exe doctor
    ```
    - `install` writes `%APPDATA%\Microsoft\Windows\Start Menu\Programs\Startup\agy-byom.vbs` (runs hidden without a console window) and launches the gateway immediately.
-3. **Launch Antigravity Desktop via gateway:**
-   - `sync-antigravity` generates `%APPDATA%\agy-byom\launch-antigravity.cmd`, which automatically checks:
-     - `%LOCALAPPDATA%\Programs\Antigravity\Antigravity.exe`
-     - `%LOCALAPPDATA%\Antigravity\Antigravity.exe`
-     - `%ProgramFiles%\Antigravity\Antigravity.exe`
-   - Create a shortcut to `launch-antigravity.cmd` to start Antigravity Desktop pre-routed through `http://127.0.0.1:24180` without altering global system environment variables.
+3. **Launch Antigravity normally:**
+   - Windows has no login shell for Antigravity to read, so `sync-antigravity` writes `CLOUD_CODE_URL`, `GOOGLE_GEMINI_BASE_URL`, `AICODE_ENDPOINT_URL` and, when no API key is set, `GEMINI_API_KEY=agy-byom-local` to the user environment (`HKCU\Environment`). The Desktop App, the Antigravity IDE (its `agy --hub` agent hub) and `agy` started from the Start menu, the taskbar or a new terminal then use the gateway. Native models pass through to Google.
+   - Values you set yourself (user or machine environment) are kept; `AGY_BYOM_USER_ENV` records what agy-byom wrote so a port change or `agy-byom uninstall` only touches those. Set `AGY_BYOM_NO_USER_ENV=1` before `agy-byom sync-antigravity` to opt out.
+   - Like the POSIX hook's `/healthz` check, the variables exist only while the gateway runs: `agy-byom serve` writes them once it listens and removes them on a clean stop, and `sync-antigravity` only writes them while the gateway answers. Antigravity opened while the gateway is stopped uses Google directly. A gateway that crashes or is killed leaves them until it starts again (the Startup entry starts it at login).
+   - Programs already running keep their old environment: run `agy-byom restart-antigravity` once after installing.
+   - `sync-antigravity` also writes `%APPDATA%\agy-byom\launch-antigravity.cmd`, which starts the first of `%LOCALAPPDATA%\Programs\Antigravity\Antigravity.exe`, `%LOCALAPPDATA%\Antigravity\Antigravity.exe`, `%ProgramFiles%\Antigravity\Antigravity.exe`, `%LOCALAPPDATA%\Programs\Antigravity IDE\Antigravity IDE.exe` and `%ProgramFiles%\Antigravity IDE\Antigravity IDE.exe` with the gateway variables set.
 
 ---
 

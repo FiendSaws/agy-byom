@@ -317,6 +317,13 @@ func TestWindowsLaunchScriptCRLFAndASCII(t *testing.T) {
 	if !strings.HasSuffix(script, ")\r\n") {
 		t.Fatalf("launch script should end with CRLF:\n%q", script)
 	}
+	// Antigravity IDE 2.10 installs to Programs\Antigravity IDE; the Desktop
+	// App keeps priority when both are installed.
+	app := strings.Index(script, `Programs\Antigravity\Antigravity.exe`)
+	ide := strings.Index(script, `Programs\Antigravity IDE\Antigravity IDE.exe`)
+	if app < 0 || ide < 0 || ide < app {
+		t.Fatalf("launch script should look for the Desktop App, then the IDE:\n%q", script)
+	}
 }
 
 // --- real-shell coverage: zsh RC delivery, ZDOTDIR, space-in-path ---

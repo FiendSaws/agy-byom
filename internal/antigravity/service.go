@@ -202,13 +202,23 @@ func restartWindowsStartup() (bool, error) {
 		}
 		return false, err
 	}
-	// Best-effort stop any existing agy-byom.exe background serve process (excluding self)
-	// before relaunching via the Startup launcher so the new instance can bind port 24180.
-	_, _ = runServiceCmd("taskkill", "/F", "/FI", fmt.Sprintf("PID ne %d", os.Getpid()), "/IM", "agy-byom.exe")
+	// Best-effort stop the running gateway before relaunching it via the Startup
+	// launcher, so the new instance can bind port 24180. Only `serve` processes:
+	// Antigravity's hub keeps `agy-byom mcp` children alive, and killing those
+	// drops the agy-byom tools from the open IDE.
+	_, _ = runServiceCmd("powershell", "-NoProfile", "-NonInteractive", "-Command", windowsStopServeScript(os.Getpid()))
 	if err := startServiceCmd("wscript.exe", vbsPath); err != nil {
 		return false, fmt.Errorf("relaunch Windows Startup launcher %s: %w", vbsPath, err)
 	}
 	return true, nil
+}
+
+// windowsStopServeScript stops every agy-byom.exe whose command line runs the
+// serve subcommand, except the process with pid self.
+func windowsStopServeScript(self int) string {
+	return fmt.Sprintf(`Get-CimInstance Win32_Process -Filter "Name='agy-byom.exe'" | `+
+		`Where-Object { $_.ProcessId -ne %d -and $_.CommandLine -match '\sserve(\s|$)' } | `+
+		`ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }`, self)
 }
 
 func formatServiceCmdOutput(out []byte) string {

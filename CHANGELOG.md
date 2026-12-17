@@ -6,11 +6,22 @@ All notable changes to **agy-byom** are documented here. Format follows
 
 ## [Unreleased]
 
+## [1.5.10] - 2026-12-17
+
 ### Added
 - **UnderSky provider preset** (`--preset undersky`, and in BYOM Studio's Add API provider list): OpenAI-compatible gateway at `https://api.undersky.ai/v1` with bearer auth and `gemini-4-neon` as the default model; Fetch models works with any key. Thanks [@underskyapp](https://github.com/underskyapp) ([#65](https://github.com/minhdevtry/agy-byom/pull/65)).
 
+### Changed
+- **Windows: Antigravity uses the gateway when started normally.** `agy-byom install` / `sync-antigravity` now write `CLOUD_CODE_URL`, `GOOGLE_GEMINI_BASE_URL`, `AICODE_ENDPOINT_URL` and, when no API key is set, `GEMINI_API_KEY=agy-byom-local` to the user environment, so the Desktop App, the Antigravity IDE and `agy` started from the Start menu, the taskbar or a new terminal show the BYOM models with no shortcut. Native models pass through to Google. Values you set yourself are kept, `agy-byom uninstall` removes the variables, and `AGY_BYOM_NO_USER_ENV=1` opts out. Like the Linux/macOS hook, the variables are there only while the gateway runs: `agy-byom serve` writes them when it starts and removes them on a clean stop, so Antigravity opened while the gateway is stopped works as if agy-byom were not installed. `verify` shows whether the user environment is set.
+
 ### Fixed
 - **Newer ChatGPT models such as GPT-6.3 Astra were missing for ChatGPT-subscription providers** ([#63](https://github.com/minhdevtry/agy-byom/issues/63)). The ChatGPT Codex backend only offers newer models to newer Codex CLI versions, and agy-byom announced a fixed old one (`0.167.1`). The gateway now announces the newest version it knows: the built-in one (now `0.177.3`), the version of a Codex CLI installed on the machine (`~/.codex`), or the latest release on npm/GitHub, checked in the background every 6 hours through `server.proxyUrl` and skipped with `AGY_BYOM_NO_UPDATE_CHECK=1`. `AGY_BYOM_CODEX_VERSION=X.Y.Z` pins it. Thanks [@nqd2](https://github.com/nqd2) ([#67](https://github.com/minhdevtry/agy-byom/pull/67)).
+- **Windows with Antigravity IDE 2.10** ([#84](https://github.com/minhdevtry/agy-byom/issues/84), [#85](https://github.com/minhdevtry/agy-byom/issues/85)):
+  - `npx agy-byom install` no longer aborts with `EPERM ... agy-byom.exe.old` when the previous binary is still running; the leftover file is removed by a later install.
+  - `launch-antigravity.cmd` and `agy-byom restart-antigravity` now find `Antigravity IDE.exe` (`%LOCALAPPDATA%\Programs\Antigravity IDE`), not only the Desktop App's `Antigravity.exe`.
+  - Restarting the gateway service stops only `agy-byom serve`, not the `agy-byom mcp` processes the open IDE is using.
+  - `verify`, `doctor` and `restart-antigravity` no longer report the App as OK because the IDE window (`google-api-nodejs-client`) fetched the model list: the picker is filled by the IDE's agent hub, which only uses the gateway when the IDE was started with the gateway environment. They now say so and point to the launcher.
+  - `verify` and `agy-byom agy` find `agy` in `~/.gemini/bin` (where the IDE installs it) when it is not on PATH.
 
 ## [1.5.9] - 2026-12-15
 

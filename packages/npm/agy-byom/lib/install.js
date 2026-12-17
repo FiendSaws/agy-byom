@@ -50,6 +50,17 @@ function swapIn(tmp, dest, platform, kill) {
   }
 }
 
+// Deletes agy-byom.exe.old* left by earlier swaps. A copy that is still
+// running (the old gateway, or an `agy-byom mcp` started by Antigravity) is
+// locked on Windows and fails with EPERM/EBUSY; it is removed on a later
+// install, so that is not a reason to abort this one.
+function removeOldBinaries(binDir, rm = fs.rmSync) {
+  for (const f of fs.readdirSync(binDir)) {
+    if (!f.startsWith('agy-byom.exe.old')) continue;
+    try { rm(path.join(binDir, f), { force: true }); } catch { /* still in use */ }
+  }
+}
+
 function killRunning() {
   spawnSync('taskkill', ['/IM', 'agy-byom.exe', '/F'], { stdio: 'ignore' });
 }
@@ -90,11 +101,7 @@ async function installBinary(opts) {
   } finally {
     fs.rmSync(tmp, { force: true });
   }
-  if (platform === 'win32') {
-    for (const f of fs.readdirSync(binDir)) {
-      if (f.startsWith('agy-byom.exe.old')) fs.rmSync(path.join(binDir, f), { force: true });
-    }
-  }
+  if (platform === 'win32') removeOldBinaries(binDir);
   log(`Installed release binary: ${dest}`);
   return dest;
 }
@@ -119,4 +126,4 @@ function runSetup(bin, run, log, { restart = true } = {}) {
   return 0;
 }
 
-module.exports = { installBinary, runSetup, releaseBase, swapIn };
+module.exports = { installBinary, runSetup, releaseBase, swapIn, removeOldBinaries };

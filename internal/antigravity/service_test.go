@@ -5,6 +5,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"regexp"
 	"strconv"
 	"strings"
 	"testing"
@@ -384,6 +385,26 @@ func TestRestartServiceMacOSLaunchAgent(t *testing.T) {
 	})
 }
 
+func TestWindowsStopServeScriptSparesOtherSubcommands(t *testing.T) {
+	script := windowsStopServeScript(4242)
+	for _, want := range []string{"Name='agy-byom.exe'", "$_.ProcessId -ne 4242", `-match '\sserve(\s|$)'`, "Stop-Process"} {
+		if !strings.Contains(script, want) {
+			t.Fatalf("script missing %q:\n%s", want, script)
+		}
+	}
+	re := regexp.MustCompile(`\sserve(\s|$)`)
+	for cmdline, kill := range map[string]bool{
+		`"C:\Users\a\AppData\Local\agy-byom\bin\agy-byom.exe" serve`:          true,
+		`"C:\Users\a\AppData\Local\agy-byom\bin\agy-byom.exe" serve --port 1`: true,
+		`"C:\Users\a\AppData\Local\agy-byom\bin\agy-byom.exe" mcp`:            false,
+		`agy-byom.exe restart-service`:                                        false,
+	} {
+		if got := re.MatchString(cmdline); got != kill {
+			t.Errorf("%s: stopped=%v, want %v", cmdline, got, kill)
+		}
+	}
+}
+
 func TestRestartServiceWindowsStartup(t *testing.T) {
 	home := t.TempDir()
 	appData := filepath.Join(home, "AppData")
@@ -396,7 +417,7 @@ func TestRestartServiceWindowsStartup(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	wantTaskkill := []string{"taskkill", "/F", "/FI", "PID ne " + strconv.Itoa(os.Getpid()), "/IM", "agy-byom.exe"}
+	wantTaskkill := []string{"powershell", "-NoProfile", "-NonInteractive", "-Command", windowsStopServeScript(os.Getpid())}
 
 	t.Run("stops existing process then launches startup script", func(t *testing.T) {
 		var calls [][]string
