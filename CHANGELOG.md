@@ -6,6 +6,8 @@ All notable changes to **agy-byom** are documented here. Format follows
 
 ## [Unreleased]
 
+## [1.5.10] - 2026-12-17
+
 ### Added
 - **UnderSky provider preset** (`--preset undersky`, and in BYOM Studio's Add API provider list): OpenAI-compatible gateway at `https://api.undersky.ai/v1` with bearer auth and `gemini-4-neon` as the default model; Fetch models works with any key. Thanks [@underskyapp](https://github.com/underskyapp) ([#65](https://github.com/minhdevtry/agy-byom/pull/65)).
 
