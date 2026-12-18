@@ -56,7 +56,7 @@ npx -y agy-byom@latest install
 curl -fsSL https://raw.githubusercontent.com/minhdevtry/agy-byom/main/get.sh | bash
 ```
 
-**Windows** (PowerShell, no Node.js needed):
+**Windows** (PowerShell fallback if Node.js is unavailable — if Windows antivirus blocks `irm | iex` or `.ps1` scripts, use the `npx` command above instead):
 
 ```powershell
 irm https://raw.githubusercontent.com/minhdevtry/agy-byom/main/get.ps1 | iex
@@ -443,7 +443,8 @@ Want to join them? Read [Build from source & contributing](#build-from-source--c
 - [underskyapp](https://github.com/underskyapp) — UnderSky provider preset ([PR #65](https://github.com/minhdevtry/agy-byom/pull/65))
 - [ThucVan](https://github.com/ThucVan) — CloudCode `429` fallback to the secondary host ([PR #39](https://github.com/minhdevtry/agy-byom/pull/39))
 - [GoodlPlus](https://github.com/GoodlPlus) — Gemini tool-call signatures over Chat Completions ([PR #41](https://github.com/minhdevtry/agy-byom/pull/41))
-- [G0-0000](https://github.com/G0-0000) — `add-provider` reasoning/effort flags ([PR #43](https://github.com/minhdevtry/agy-byom/pull/43)) and label-keyed `customModels` for agy 1.5.30+ ([PR #49](https://github.com/minhdevtry/agy-byom/pull/49))
+- [G0-0000](https://github.com/G0-0000) — `add-provider` reasoning/effort flags ([PR #43](https://github.com/minhdevtry/agy-byom/pull/43)), label-keyed `customModels` for agy 1.5.30+ ([PR #49](https://github.com/minhdevtry/agy-byom/pull/49)) and extended OpenAI thinking efforts ([PR #44](https://github.com/minhdevtry/agy-byom/pull/44))
+- [merterenturkucu](https://github.com/merterenturkucu) — brand and provider icons in the model picker ([PR #81](https://github.com/minhdevtry/agy-byom/pull/81))
 - [JIUSHIQINGSHAN](https://github.com/JIUSHIQINGSHAN) — `HTTP_PROXY` upstream transport proposal and regression test ([PR #38](https://github.com/minhdevtry/agy-byom/pull/38))
 - [khoalx18](https://github.com/khoalx18) — OpenCode Go `MissingSessionID` diagnosis ([Issue #31](https://github.com/minhdevtry/agy-byom/issues/31))
 - [NVUAcademy](https://github.com/NVUAcademy) — Windows PowerShell 5.1 installer diagnosis ([Issue #34](https://github.com/minhdevtry/agy-byom/issues/34))

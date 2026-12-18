@@ -104,7 +104,7 @@ func (r pickerReport) Hint() string {
 		return "agy lists the gateway's models but not these enabled ones: " + strings.Join(r.Gateway.Missing, ", ") + ". They may carry a different label, or sync is pending (`agy-byom sync-antigravity`)."
 	}
 	if (r.AsTyped.Status == pickerEmpty || r.AsTyped.Status == pickerError) && r.Gateway.Status == pickerOK {
-		return "agy works through the gateway, but plain `agy` in this shell does not receive the gateway environment. Start it with `agy-byom agy`, or export CLOUD_CODE_URL, GOOGLE_GEMINI_BASE_URL and AICODE_ENDPOINT_URL (see docs/FAQ.md)."
+		return `agy works through the gateway, but plain ` + "`agy`" + ` in this shell does not receive the gateway environment. Start it with ` + "`agy-byom agy`" + `, or export CLOUD_CODE_URL, GOOGLE_GEMINI_BASE_URL, AICODE_ENDPOINT_URL and GOOGLE_API_KEY="agy-byom-local" (see docs/FAQ.md).`
 	}
 	return ""
 }

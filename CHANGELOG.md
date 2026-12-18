@@ -6,6 +6,18 @@ All notable changes to **agy-byom** are documented here. Format follows
 
 ## [Unreleased]
 
+## [1.5.11] - 2026-12-18
+
+### Added
+- **Brand and provider icons in the Antigravity model picker.** BYOM entries now carry an `iconDetails` entry with an inline SVG data URI, so the picker can show a model or provider logo instead of a generic mark. The icons are embedded in the binary: no external request, no network call, no patching of Antigravity files. Thanks [@merterenturkucu](https://github.com/merterenturkucu) ([#81](https://github.com/minhdevtry/agy-byom/pull/81)). The upstream license notice ships with the plugin (`plugin/THIRD_PARTY_NOTICES.md`).
+
+### Fixed
+- **Extended OpenAI thinking efforts are forwarded when the model declares them.** `xhigh`, `max` and `ultra` reach OpenAI-compatible upstreams that advertise those levels in `thinking.efforts`; models that do not declare them keep the previous `high` fallback, and unknown values still fall back to `high`. Thanks [@G0-0000](https://github.com/G0-0000) ([#44](https://github.com/minhdevtry/agy-byom/pull/44)).
+- **`verify` names the gateway environment when a plain `agy` never reached the gateway.** The hint now names `CLOUD_CODE_URL`, `GOOGLE_GEMINI_BASE_URL` and `AICODE_ENDPOINT_URL`, and mentions `GOOGLE_API_KEY="agy-byom-local"` next to the recommended `agy-byom agy` launch, so a plain `agy` in an ordinary shell has an actionable next step ([#62](https://github.com/minhdevtry/agy-byom/issues/62)).
+
+### Documentation
+- **Windows installation leads with npm/npx.** The one-command install is `npx -y agy-byom@latest install`; the PowerShell script stays available as the fallback for machines without Node.js, and users whose antivirus blocks `irm | iex` or `.ps1` files are pointed to the npx command instead of to any way around their security software.
+
 ## [1.5.10] - 2026-12-17
 
 ### Added
