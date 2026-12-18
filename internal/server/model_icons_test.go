@@ -88,6 +88,36 @@ func TestResolveModelIconSlug(t *testing.T) {
 			model:    config.ModelConfig{ID: "aclaude-like-no-wait-pro1"},
 			want:     "byom",
 		},
+		{
+			name:     "cohere org prefix on openrouter",
+			provider: config.ProviderConfig{ID: "openrouter", Name: "OpenRouter"},
+			model:    config.ModelConfig{ID: "cohere/command-a"},
+			want:     "cohere",
+		},
+		{
+			name:     "perplexity org prefix on openrouter",
+			provider: config.ProviderConfig{ID: "openrouter", Name: "OpenRouter"},
+			model:    config.ModelConfig{ID: "perplexity/r1-1776"},
+			want:     "perplexity",
+		},
+		{
+			name:     "cohere provider fallback",
+			provider: config.ProviderConfig{ID: "cohere", Name: "Cohere"},
+			model:    config.ModelConfig{ID: "custom-embed"},
+			want:     "cohere",
+		},
+		{
+			name:     "utf8 letter before keyword does not false-match",
+			provider: config.ProviderConfig{ID: "custom", Name: "Custom"},
+			model:    config.ModelConfig{ID: "custom", Name: "äclaude"},
+			want:     "byom",
+		},
+		{
+			name:     "ipv6 loopback matches local icon",
+			provider: config.ProviderConfig{ID: "local", Name: "Local Server", BaseURL: "http://[::1]:8080/v1"},
+			model:    config.ModelConfig{ID: "custom-model"},
+			want:     "local",
+		},
 	}
 
 	for _, tc := range cases {

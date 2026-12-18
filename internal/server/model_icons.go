@@ -4,9 +4,18 @@ import (
 	"encoding/base64"
 	"strings"
 	"unicode"
+	"unicode/utf8"
 
 	"agy-byom/internal/config"
 )
+
+var modelIconDataURIs = func() map[string]string {
+	uris := make(map[string]string, len(modelIconSVGs))
+	for slug, svg := range modelIconSVGs {
+		uris[slug] = "data:image/svg+xml;base64," + base64.StdEncoding.EncodeToString([]byte(svg))
+	}
+	return uris
+}()
 
 // modelIconDetails returns the Antigravity catalog iconDetails payload for a
 // BYOM model entry. Icons are embedded as self-contained SVG data URIs so they
@@ -23,11 +32,10 @@ func modelIconDetails(p config.ProviderConfig, m config.ModelConfig) map[string]
 }
 
 func modelIconDataURI(slug string) string {
-	svg, ok := modelIconSVGs[slug]
-	if !ok {
-		svg = modelIconSVGs["byom"]
+	if uri, ok := modelIconDataURIs[slug]; ok {
+		return uri
 	}
-	return "data:image/svg+xml;base64," + base64.StdEncoding.EncodeToString([]byte(svg))
+	return modelIconDataURIs["byom"]
 }
 
 // resolveModelIconSlug infers a brand/provider icon slug for a BYOM model.
@@ -87,9 +95,9 @@ func matchModelFamilyIcon(raw string) string {
 		return "minimax"
 	case containsWordOrPrefix(base, "nemotron") || strings.Contains(s, "nvidia/"):
 		return "nvidia"
-	case containsWordOrPrefix(base, "command") || containsWordOrPrefix(base, "cohere"):
+	case containsWordOrPrefix(base, "command") || containsWordOrPrefix(base, "cohere") || strings.Contains(s, "cohere/"):
 		return "cohere"
-	case containsWordOrPrefix(base, "sonar") || containsWordOrPrefix(base, "perplexity"):
+	case containsWordOrPrefix(base, "sonar") || containsWordOrPrefix(base, "perplexity") || strings.Contains(s, "perplexity/"):
 		return "perplexity"
 	}
 	return ""
@@ -118,7 +126,11 @@ func containsWordOrPrefix(s, needle string) bool {
 			return false
 		}
 		start := idx + pos
-		if start == 0 || !isAlphaNum(rune(s[start-1])) {
+		if start == 0 {
+			return true
+		}
+		r, _ := utf8.DecodeLastRuneInString(s[:start])
+		if !isAlphaNum(r) {
 			return true
 		}
 		idx = start + 1
@@ -161,12 +173,18 @@ func matchProviderIcon(p config.ProviderConfig) string {
 		return "kiro"
 	case strings.Contains(joined, "nvidia"):
 		return "nvidia"
+	case strings.Contains(joined, "cohere"):
+		return "cohere"
+	case strings.Contains(joined, "perplexity"):
+		return "perplexity"
 	case strings.Contains(joined, "gemini") || strings.Contains(joined, "generativelanguage.googleapis.com"):
 		return "google"
 	case strings.Contains(joined, "ollama"):
 		return "ollama"
 	case strings.Contains(joined, "lmstudio") || strings.Contains(joined, "vllm") || strings.Contains(joined, "llamacpp") ||
-		strings.Contains(joined, "127.0.0.1") || strings.Contains(joined, "localhost"):
+		strings.Contains(joined, "tabbyapi") || strings.Contains(joined, "textgen") || strings.Contains(joined, "localai") ||
+		strings.Contains(joined, "litellm") || strings.Contains(joined, "gpt4all") ||
+		strings.Contains(joined, "127.0.0.1") || strings.Contains(joined, "localhost") || strings.Contains(joined, "[::1]"):
 		return "local"
 	case strings.Contains(joined, "openai") || strings.Contains(joined, "chatgpt"):
 		return "openai"
