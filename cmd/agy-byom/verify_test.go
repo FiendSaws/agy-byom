@@ -134,6 +134,9 @@ func TestProbeAgyPickerDiagnosis(t *testing.T) {
 	if !strings.Contains(envGap.Hint(), "agy-byom agy") {
 		t.Fatalf("hint should point plain-agy users at `agy-byom agy`: %q", envGap.Hint())
 	}
+	if !strings.Contains(envGap.Hint(), `GOOGLE_API_KEY="agy-byom-local"`) {
+		t.Fatalf("hint should include GOOGLE_API_KEY placeholder for BYOM Executor: %q", envGap.Hint())
+	}
 
 	broken := run(fakeRun{out: agyModelsNative}, fakeRun{out: agyModelsNative})
 	if !broken.Failed() {
