@@ -56,10 +56,10 @@ npx -y agy-byom@latest install
 curl -fsSL https://raw.githubusercontent.com/minhdevtry/agy-byom/main/get.sh | bash
 ```
 
-**Windows**（PowerShell，无需 Node.js）：
+**Windows**（未安装 Node.js 时的 PowerShell 备选 — 若杀毒软件拦截 `irm | iex` 或 `.ps1` 脚本，请直接使用上方的 `npx` 安装命令）：
 
 ```powershell
-irm https://raw.githubusercontent.com/minhdevtry/agy-byom/main/get.ps1 | iex
+irm https://raw.githubusercontent.com/minhdn3/agy-byom/main/get.ps1 | iex
 ```
 
 它会下载适合你系统的发行版，**校验其 SHA-256**，配置后台服务和 Antigravity 集成，并安装插件。**npm 安装器还会把 `agy-byom` 加入 PATH，并自动重新加载正在运行的 Antigravity**（加 `--no-restart` 可跳过重新加载）。再次运行即可更新，配置会保留。遇到问题？依次运行 `agy-byom verify`、`agy-byom fix`、`agy-byom report`。

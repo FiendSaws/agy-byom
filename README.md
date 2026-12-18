@@ -56,7 +56,7 @@ npx -y agy-byom@latest install
 curl -fsSL https://raw.githubusercontent.com/minhdevtry/agy-byom/main/get.sh | bash
 ```
 
-**Windows** (PowerShell, no Node.js needed):
+**Windows** (PowerShell fallback if Node.js is unavailable — if Windows antivirus blocks `irm | iex` or `.ps1` scripts, use the `npx` command above instead):
 
 ```powershell
 irm https://raw.githubusercontent.com/minhdevtry/agy-byom/main/get.ps1 | iex

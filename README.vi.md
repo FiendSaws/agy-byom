@@ -56,7 +56,7 @@ npx -y agy-byom@latest install
 curl -fsSL https://raw.githubusercontent.com/minhdevtry/agy-byom/main/get.sh | bash
 ```
 
-**Windows** (PowerShell, không cần Node.js):
+**Windows** (cách dự phòng bằng PowerShell khi chưa có Node.js — nếu phần mềm diệt virus chặn `irm | iex` hoặc file `.ps1`, hãy dùng lệnh `npx` ở trên):
 
 ```powershell
 irm https://raw.githubusercontent.com/minhdevtry/agy-byom/main/get.ps1 | iex
