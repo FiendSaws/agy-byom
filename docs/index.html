@@ -177,6 +177,69 @@
       border-color: transparent;
     }
     .btn-primary:hover { opacity: 0.9; background: var(--btn-primary-bg); color: var(--btn-primary-fg); }
+    /* Hero one-shot install box */
+    .hero-install {
+      max-width: 640px;
+      margin: 22px auto 0;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--r);
+      overflow: hidden;
+      text-align: left;
+    }
+    .hi-tabs {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 10px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-2);
+      flex-wrap: wrap;
+    }
+    .hi-tab-list { display: flex; gap: 4px; flex-wrap: wrap; }
+    .hi-tab {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font: inherit;
+      font-size: 12.5px;
+      font-weight: 500;
+      padding: 4px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .hi-tab:hover { color: var(--fg); }
+    .hi-tab.active { background: var(--surface); color: var(--fg); font-weight: 600; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12); }
+    .hi-body {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 14px;
+    }
+    .hi-cmd {
+      flex: 1;
+      min-width: 0;
+      overflow-x: auto;
+      white-space: nowrap;
+      font-family: var(--mono);
+      font-size: 13.5px;
+      color: var(--fg);
+    }
+    .hi-copy {
+      flex: none;
+      height: 30px;
+      padding: 0 12px;
+      border-radius: 6px;
+      border: 1px solid var(--border-strong);
+      background: var(--btn-primary-bg);
+      color: var(--btn-primary-fg);
+      font: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .hi-copy:hover { opacity: 0.9; }
     .hero-meta {
       margin-top: 14px;
       font-size: 13px;
@@ -343,6 +406,20 @@
           <a class="btn" href="https://github.com/minhdevtry/agy-byom">View Source on GitHub</a>
           <a class="btn" href="https://github.com/minhdevtry/agy-byom/blob/main/docs/FAQ.md">FAQ</a>
         </div>
+        <div class="hero-install" role="region" aria-label="One-command install">
+          <div class="hi-tabs">
+            <div class="hi-tab-list" role="tablist" aria-label="Install method">
+              <button type="button" class="hi-tab active" role="tab" aria-selected="true" data-cmd="npx -y agy-byom@latest install">npm (Recommended)</button>
+              <button type="button" class="hi-tab" role="tab" aria-selected="false" data-cmd="curl -fsSL https://raw.githubusercontent.com/minhdevtry/agy-byom/main/get.sh | bash">Linux / macOS</button>
+              <button type="button" class="hi-tab" role="tab" aria-selected="false" data-cmd="irm https://raw.githubusercontent.com/minhdevtry/agy-byom/main/get.ps1 | iex">Windows</button>
+            </div>
+            <span class="install-sub">SHA-256 verified</span>
+          </div>
+          <div class="hi-body">
+            <code class="hi-cmd" id="hero-cmd">npx -y agy-byom@latest install</code>
+            <button type="button" class="hi-copy" id="hero-copy">Copy</button>
+          </div>
+        </div>
         <div class="hero-meta">MIT License · Linux, macOS, Windows · Swarm-native BYOM Studio sidecar</div>
       </div>
 
@@ -477,5 +554,33 @@ agy-byom uninstall</code></pre>
       <div>MIT License · Copyright © 2026 agy-byom contributors.</div>
     </div>
   </footer>
+  <script>
+    (function () {
+      var cmdEl = document.getElementById('hero-cmd');
+      var copyBtn = document.getElementById('hero-copy');
+      var tabs = document.querySelectorAll('.hi-tab');
+      tabs.forEach(function (tab) {
+        tab.addEventListener('click', function () {
+          tabs.forEach(function (t) {
+            t.classList.remove('active');
+            t.setAttribute('aria-selected', 'false');
+          });
+          tab.classList.add('active');
+          tab.setAttribute('aria-selected', 'true');
+          cmdEl.textContent = tab.dataset.cmd;
+          copyBtn.textContent = 'Copy';
+        });
+      });
+      copyBtn.addEventListener('click', function () {
+        var text = cmdEl.textContent;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function () {
+            copyBtn.textContent = 'Copied';
+            setTimeout(function () { copyBtn.textContent = 'Copy'; }, 1600);
+          });
+        }
+      });
+    })();
+  </script>
 </body>
 </html>
