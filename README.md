@@ -299,14 +299,22 @@ The gateway does not need to extract credentials from Google account storage. Na
 Click any provider to inspect requests, cache hit rate, latency, tokens, and live per-account ChatGPT quotas with reset countdowns.
 
 <p align="center">
-  <img src="docs/images/byom-studio-usage-gpt-v2.jpg" alt="BYOM Studio Usage tab expanded on ChatGPT Subscription showing live 5h and weekly quota bars, prompt cache hit rate, and per-model breakdown (account emails redacted)" width="580" />
+  <img src="docs/images/studio-usage.png" alt="BYOM Studio Usage tab with open KPI strip, 92.9% prompt cache hit rate, context window bar, and 24h traffic and cache share chart" width="660" />
 </p>
 
 ### BYOM Studio (`Models` tab)
 
-Native Antigravity theme, instant on/off switches, search, quick probe, provider grouping, and the opt-in `Fast` switch for ChatGPT OAuth `gpt-*` models (shown above alongside the model picker).
+Swarm-native open canvas matching Antigravity's theme, with instant monochrome switches, quick `All / Enabled / Fast / Off` filters, `Undo` toasts, provider grouping, and the opt-in `Fast` switch for ChatGPT OAuth `gpt-*` models.
+
+<p align="center">
+  <img src="docs/images/studio-models.png" alt="BYOM Studio Models tab in Swarm-native design with quick filters, Fast toggle, and synced status footer" width="660" />
+</p>
 
 For ChatGPT OAuth `gpt-*` models, **Fast** requests `priority` and may use more quota. Check **More → Activity** for the tier the provider returned: `Priority` confirms it, `Default` means standard processing, and `Unknown` means the provider did not report a tier. Reasoning effort and latency are separate.
+
+<p align="center">
+  <img src="docs/images/studio-activity.png" alt="BYOM Studio Activity view showing Priority, Default, and Unknown tier badges with an expanded inline request inspector" width="660" />
+</p>
 
 ### Custom models in both Orchestrator and Executor settings
 

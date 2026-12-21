@@ -262,14 +262,22 @@ agy-byom detect-local --add --sync
 点击任一服务商，即可查看请求、缓存命中率、延迟、token，以及带重置倒计时的各 ChatGPT 账号实时配额。
 
 <p align="center">
-  <img src="docs/images/byom-studio-usage-gpt-v2.jpg" alt="BYOM Studio Usage 标签页展开 ChatGPT Subscription，显示 5 小时和每周实时配额条、提示缓存命中率及按模型统计（已遮蔽账号邮箱）" width="580" />
+  <img src="docs/images/studio-usage.png" alt="BYOM Studio Usage 标签页，展示开放式 KPI 栏、92.9% 缓存命中率、上下文窗口与 24 小时流量缓存图" width="660" />
 </p>
 
 ### BYOM Studio（`Models` 标签页）
 
-原生 Antigravity 主题、即时开关、搜索、快速探测、按服务商分组，以及面向 ChatGPT OAuth `gpt-*` 模型的可选 `Fast` 开关（见页首截图）。
+采用贴近 Antigravity Swarm 的开放式平面设计，配备单色即时开关、`All / Enabled / Fast / Off` 快捷筛选、带 **`Undo`** 的提示条、按服务商分组，以及面向 ChatGPT OAuth `gpt-*` 模型的可选 `Fast` 开关。
+
+<p align="center">
+  <img src="docs/images/studio-models.png" alt="Swarm 原生风格的 BYOM Studio Models 标签页，包含快捷筛选、Fast 开关与底部同步状态栏" width="660" />
+</p>
 
 对于使用 ChatGPT OAuth 的 `gpt-*` 模型，**Fast** 会请求 `priority`，可能消耗更多配额。在 **More → Activity** 中，`Priority` 表示已获优先处理，`Default` 表示标准处理，`Unknown` 表示服务端未报告 tier。不能根据推理强度或响应时间判断 tier。
+
+<p align="center">
+  <img src="docs/images/studio-activity.png" alt="BYOM Studio Activity 视图，显示 Priority、Default 与 Unknown 徽章以及展开的请求详情面板" width="660" />
+</p>
 
 ### 在 Orchestrator 和 Executor 设置中使用自定义模型
 

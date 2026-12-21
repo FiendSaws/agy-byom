@@ -299,14 +299,22 @@ Gateway không cần lấy thông tin đăng nhập từ kho tài khoản Google
 Bấm vào bất kỳ provider nào để xem số request, tỉ lệ trúng cache, độ trễ, token và quota trực tiếp từng tài khoản ChatGPT kèm đếm ngược reset.
 
 <p align="center">
-  <img src="docs/images/byom-studio-usage-gpt-v2.jpg" alt="Tab Usage của BYOM Studio mở rộng mục ChatGPT Subscription hiển thị thanh quota 5h và hàng tuần, tỉ lệ cache hit và thống kê theo model (đã ẩn email tài khoản)" width="580" />
+  <img src="docs/images/studio-usage.png" alt="Tab Usage của BYOM Studio với dải KPI mở, tỉ lệ cache hit 92.9%, thanh context window và biểu đồ 24h" width="660" />
 </p>
 
 ### BYOM Studio (tab `Models`)
 
-Theme gốc của Antigravity, công tắc bật/tắt tức thì, ô tìm kiếm, probe nhanh, gom nhóm theo provider và công tắc `Fast` tùy chọn cho model ChatGPT OAuth `gpt-*` (xem ảnh đầu trang).
+Thiết kế phẳng ăn theo Antigravity Swarm, công tắc monochrome tức thì, bộ lọc nhanh `All / Enabled / Fast / Off`, toast có nút **`Undo`**, gom nhóm theo provider và công tắc `Fast` tùy chọn cho model ChatGPT OAuth `gpt-*`.
+
+<p align="center">
+  <img src="docs/images/studio-models.png" alt="Tab Models của BYOM Studio giao diện Swarm-native với bộ lọc nhanh, công tắc Fast và footer trạng thái đồng bộ" width="660" />
+</p>
 
 Với model `gpt-*` dùng ChatGPT OAuth, bật **Fast** để yêu cầu `priority`. Chế độ này có thể tốn thêm quota. Xem **More → Activity**: `Priority` là đã được ưu tiên, `Default` là xử lý thông thường, còn `Unknown` là provider không báo tier. Không thể suy ra tier từ reasoning effort hay thời gian phản hồi.
+
+<p align="center">
+  <img src="docs/images/studio-activity.png" alt="Tab Activity của BYOM Studio hiển thị badge Priority, Default, Unknown kèm Inspector chi tiết bung ngay dưới request" width="660" />
+</p>
 
 ### Model tùy chỉnh trong cả cài đặt Orchestrator và Executor
 
