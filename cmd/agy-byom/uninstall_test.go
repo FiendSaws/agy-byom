@@ -5,6 +5,7 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -753,7 +754,7 @@ func TestCmdUninstallPurgeRefusesSymlinkedAncestorOutsideHome(t *testing.T) {
 		t.Fatal("a target behind a symbolic link outside the home directory must be refused")
 	} else if !strings.Contains(err.Error(), "symbolic link") {
 		t.Fatalf("the error should name the symbolic link: %v", err)
-	} else if !strings.Contains(err.Error(), alias) {
+	} else if !strings.Contains(err.Error(), strconv.Quote(alias)) {
 		// The refusal has to come from the link under test, not from a link
 		// somewhere else in the path.
 		t.Fatalf("the error should name the refused link %q: %v", alias, err)
