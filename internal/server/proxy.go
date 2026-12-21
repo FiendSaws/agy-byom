@@ -63,6 +63,8 @@ func (s *Server) handleGeminiProxy(w http.ResponseWriter, r *http.Request) {
 		s.handleGeminiUpstreamPassthrough(w, r, rawBody)
 		return
 	}
+	// Intentional invariant (2c2c4eb): unmapped native gemini-* models with the local
+	// BYOM key must 404 before subagent/tier/default routing; see TestHandleGeminiProxyDoesNotFallbackNativeModelWithLocalKey.
 	if shouldRejectUnmappedNativeGeminiWithIndex(r, index, requestedModel) {
 		writeGeminiError(w, http.StatusNotFound, fmt.Sprintf("unmapped Gemini model %q cannot be routed with the local BYOM credential; choose a configured BYOM model or provide a real Google credential", requestedModel))
 		return
