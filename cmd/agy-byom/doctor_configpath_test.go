@@ -94,10 +94,10 @@ func TestDoctorJSONReportsGatewayConfigPath(t *testing.T) {
 		t.Fatalf("a config-path mismatch must be reported as a warning: %v", joined)
 	}
 	// The warning must be actionable: it names both paths and says what to
-	// do about it.
-	for _, want := range []string{cfgPath, otherVault, "AGY_BYOM_CONFIG_DIR"} {
+	// do about it. doctor formats paths with %q, which escapes backslashes on Windows.
+	for _, want := range []string{strconv.Quote(cfgPath), strconv.Quote(otherVault), "AGY_BYOM_CONFIG_DIR"} {
 		if !strings.Contains(joined, want) {
-			t.Fatalf("the warning must name %q so the user can act on it: %v", want, joined)
+			t.Fatalf("the warning must name %s so the user can act on it: %v", want, joined)
 		}
 	}
 }
