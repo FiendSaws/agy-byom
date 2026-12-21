@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>agy-byom — Antigravity Plugin</title>
+  <meta name="description" content="Independent open-source plugin for Google Antigravity backed by a local gateway. Use your own API keys, subscriptions, and local models in Antigravity App, IDE, and CLI." />
+  <link rel="icon" href="images/logo.png" type="image/png" />
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #f6f8fa;
+      --border: #d0d7de;
+      --text: #1f2328;
+      --muted: #59636e;
+      --accent: #0969da;
+      --accent-hover: #0550ae;
+      --code-bg: #eff2f5;
+      --badge-bg: #ddf4ff;
+      --badge-text: #0969da;
+      --warn-bg: #fff8c5;
+      --warn-border: #d4a72c;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0d1117;
+        --surface: #161b22;
+        --border: #30363d;
+        --text: #e6edf3;
+        --muted: #8b949e;
+        --accent: #58a6ff;
+        --accent-hover: #79c0ff;
+        --code-bg: #1c2128;
+        --badge-bg: #132c4c;
+        --badge-text: #79c0ff;
+        --warn-bg: #2c2310;
+        --warn-border: #9e6a03;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif;
+      line-height: 1.6;
+      color: var(--text);
+      background: var(--bg);
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { color: var(--accent-hover); text-decoration: underline; }
+    .container { max-width: 860px; margin: 0 auto; padding: 0 20px; }
+    header {
+      border-bottom: 1px solid var(--border);
+      padding: 14px 0;
+      background: var(--bg);
+    }
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .brand img { width: 28px; height: 28px; border-radius: 6px; }
+    .nav-links { display: flex; flex-wrap: wrap; gap: 16px; font-size: 0.94rem; }
+    .hero {
+      padding: 56px 0 36px;
+      text-align: center;
+    }
+    .hero img.logo {
+      width: 96px;
+      height: 96px;
+      border-radius: 18px;
+      margin-bottom: 16px;
+    }
+    .pill {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      background: var(--badge-bg);
+      color: var(--badge-text);
+      margin-bottom: 14px;
+    }
+    h1 {
+      margin: 0 0 12px;
+      font-size: clamp(2rem, 4vw, 2.6rem);
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+    }
+    .lead {
+      max-width: 650px;
+      margin: 0 auto 24px;
+      font-size: 1.08rem;
+      color: var(--muted);
+    }
+    .actions {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+    }
+    .btn:hover { text-decoration: none; border-color: var(--accent); }
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: transparent;
+    }
+    .btn-primary:hover { background: var(--accent-hover); color: #ffffff; }
+    section { padding: 28px 0; }
+    h2 {
+      margin: 0 0 14px;
+      font-size: 1.35rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+    }
+    .shot {
+      margin: 20px 0 0;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      background: var(--surface);
+    }
+    .shot img { display: block; width: 100%; height: auto; }
+    .shot figcaption {
+      padding: 10px 14px;
+      font-size: 0.88rem;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 14px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+    }
+    .card h3 { margin: 0 0 6px; font-size: 1rem; }
+    .card p { margin: 0; font-size: 0.93rem; color: var(--muted); }
+    pre {
+      margin: 10px 0 14px;
+      padding: 12px 14px;
+      border-radius: 8px;
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      overflow-x: auto;
+      font-size: 0.9rem;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+      font-size: 0.9em;
+    }
+    .notice {
+      padding: 12px 14px;
+      border-radius: 8px;
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      font-size: 0.92rem;
+      margin-top: 14px;
+    }
+    ul { padding-left: 20px; }
+    li { margin: 6px 0; }
+    footer {
+      margin-top: 40px;
+      padding: 24px 0 40px;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+    .footer-links { display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 10px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <a class="brand" href="#top">
+        <img src="images/logo.png" alt="agy-byom logo" />
+        <span>agy-byom</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#features">Features</a>
+        <a href="#install">Install</a>
+        <a href="#security">Privacy &amp; Signing</a>
+        <a href="https://github.com/minhdevtry/agy-byom/releases">Releases</a>
+        <a href="https://github.com/minhdevtry/agy-byom">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top" class="container">
+    <section class="hero">
+      <img class="logo" src="images/logo.png" alt="agy-byom logo" />
+      <div class="pill">MIT License · Linux · macOS · Windows</div>
+      <h1>agy-byom</h1>
+      <p class="lead">
+        An independent open-source plugin for <strong>Google Antigravity</strong>, backed by a local gateway.
+        Use your own API keys, subscriptions, and local models across the Antigravity App, IDE, and CLI.
+      </p>
+      <div class="actions">
+        <a class="btn btn-primary" href="https://github.com/minhdevtry/agy-byom/releases/latest">Download Latest Release</a>
+        <a class="btn" href="https://github.com/minhdevtry/agy-byom">View Source on GitHub</a>
+        <a class="btn" href="https://github.com/minhdevtry/agy-byom/blob/main/docs/FAQ.md">FAQ</a>
+      </div>
+      <figure class="shot">
+        <img src="images/byom-studio-usage.jpg" alt="Antigravity model picker alongside the BYOM Studio Usage tab" />
+        <figcaption>BYOM Studio sidecar inside Antigravity alongside the model picker with custom thinking efforts.</figcaption>
+      </figure>
+    </section>
+
+    <section id="features">
+      <h2>What it does</h2>
+      <div class="grid">
+        <div class="card">
+          <h3>Plugin-first integration</h3>
+          <p>Runs as an Antigravity sidecar plugin backed by a local loopback gateway (<code>127.0.0.1:24180</code>). Does not patch <code>Antigravity.app</code>, <code>app.asar</code>, or <code>language_server</code>.</p>
+        </div>
+        <div class="card">
+          <h3>Your own providers &amp; local models</h3>
+          <p>Supports Anthropic Messages, OpenAI Chat Completions and Responses, ChatGPT OAuth, Kiro, Gemini, Ollama, LM Studio, vLLM, and llama.cpp.</p>
+        </div>
+        <div class="card">
+          <h3>Diagnostics &amp; safe cleanup</h3>
+          <p>Includes <code>agy-byom verify</code>, <code>doctor</code>, <code>fix</code>, and <code>env</code>. Use <code>agy-byom uninstall</code> to remove the service and managed settings.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="install">
+      <h2>Install &amp; uninstall</h2>
+      <p><strong>Recommended (Node.js 18+, any OS):</strong></p>
+      <pre><code>npx -y agy-byom@latest install</code></pre>
+      <p><strong>Linux / macOS:</strong></p>
+      <pre><code>curl -fsSL https://raw.githubusercontent.com/minhdevtry/agy-byom/main/get.sh | bash</code></pre>
+      <p><strong>Windows (PowerShell):</strong></p>
+      <pre><code>irm https://raw.githubusercontent.com/minhdevtry/agy-byom/main/get.ps1 | iex</code></pre>
+      <p><strong>Verify or uninstall:</strong></p>
+      <pre><code>agy-byom verify
+agy-byom uninstall</code></pre>
+      <p>
+        All installers verify downloaded binaries against <code>SHA256SUMS.txt</code> from GitHub Releases.
+        Windows x64 builds include PE <code>VERSIONINFO</code> metadata starting after <code>v1.5.12</code> (<code>FileDescription: agy-byom antigravity plugin</code>).
+      </p>
+      <div class="notice">
+        <strong>Windows status:</strong> Release executables are currently <strong>unsigned</strong>. Checksums verify integrity against the release, not publisher identity.
+        If Windows blocks a download, do not disable Windows security protections. See the
+        <a href="https://github.com/minhdevtry/agy-byom/blob/main/docs/CROSS_PLATFORM.md#windows">Windows documentation</a>.
+      </div>
+    </section>
+
+    <section id="security">
+      <h2>Privacy, data flows &amp; code signing policy</h2>
+      <p>
+        <strong>A local gateway does not mean offline processing.</strong> agy-byom forwards requests, prompts, code, and tool results to the providers you configure (including fallback routes) and can forward native requests to Google with client authentication headers.
+        Automatic update checks contact GitHub by default and can be disabled with <code>update.mode: "off"</code> or <code>AGY_BYOM_NO_UPDATE_CHECK=1</code>.
+      </p>
+      <ul>
+        <li><a href="https://github.com/minhdevtry/agy-byom/blob/main/PRIVACY.md"><strong>Privacy policy</strong></a> — what leaves your computer, local storage, system changes, and removal.</li>
+        <li><a href="https://github.com/minhdevtry/agy-byom/blob/main/docs/CODE_SIGNING.md"><strong>Code signing policy</strong></a> — current unsigned status and planned signing process for Windows releases.</li>
+        <li><a href="https://github.com/minhdevtry/agy-byom/blob/main/LICENSE"><strong>MIT License</strong></a> — full open-source license text.</li>
+      </ul>
+      <p>
+        agy-byom is an independent community project and is not affiliated with or endorsed by Google or any model provider.
+        Optional Orchestrator mode is off by default; review Antigravity's terms and your provider terms before enabling integrations.
+      </p>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <div class="footer-links">
+        <a href="https://github.com/minhdevtry/agy-byom">Repository</a>
+        <a href="https://github.com/minhdevtry/agy-byom/releases">Releases</a>
+        <a href="https://www.npmjs.com/package/agy-byom">npm</a>
+        <a href="https://github.com/minhdevtry/agy-byom/blob/main/PRIVACY.md">Privacy policy</a>
+        <a href="https://github.com/minhdevtry/agy-byom/blob/main/docs/CODE_SIGNING.md">Code signing policy</a>
+        <a href="https://github.com/minhdevtry/agy-byom/issues">Issues</a>
+      </div>
+      <div>Released under the MIT License · Copyright © 2026 agy-byom contributors.</div>
+    </div>
+  </footer>
+</body>
+</html>
