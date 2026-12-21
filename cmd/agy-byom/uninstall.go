@@ -288,10 +288,7 @@ func rejectSymlinkedPath(path string) error {
 	clean := filepath.Clean(path)
 	vol := filepath.VolumeName(clean)
 	rest := strings.TrimPrefix(clean, vol)
-	current := vol
-	if current == "" {
-		current = string(filepath.Separator)
-	}
+	current := vol + string(filepath.Separator)
 	for _, part := range strings.Split(rest, string(filepath.Separator)) {
 		if part == "" {
 			continue

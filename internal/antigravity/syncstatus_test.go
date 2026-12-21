@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 
@@ -146,6 +147,9 @@ func TestCustomModelsFileStatusMissingFileIsRepairable(t *testing.T) {
 // TestGetSyncStatusMarksHookRequired makes sure the status says when the
 // shell hook is needed, so verify does not report a missing hook as fine.
 func TestGetSyncStatusMarksHookRequired(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("shell hook is not used on Windows; Windows uses user environment variables")
+	}
 	_, cfg := isolateSyncEnv(t)
 	cfg.Providers = []config.ProviderConfig{{
 		ID: "p", Name: "p", Enabled: true,
@@ -230,8 +234,11 @@ func TestGetSyncStatusDemandsOnlyTheApplicableSurfaces(t *testing.T) {
 		Models: []config.ModelConfig{{ID: "m1", Name: "M1", Enabled: true}},
 	}}
 	st := GetSyncStatus(withModel)
-	if !st.HookRequired {
+	if runtime.GOOS != "windows" && !st.HookRequired {
 		t.Fatal("an enabled BYOM model needs the shell hook")
+	}
+	if runtime.GOOS == "windows" && st.HookRequired {
+		t.Fatal("Windows does not use a shell hook")
 	}
 	if len(st.PendingKeys) != 1 || len(st.Hub.PendingKeys) != 1 {
 		t.Fatalf("the CLI and hub settings files must be demanded: %+v", st)
@@ -245,6 +252,9 @@ func TestGetSyncStatusDemandsOnlyTheApplicableSurfaces(t *testing.T) {
 // orchestrator override demands the shell hook even though no BYOM model is
 // enabled.
 func TestGetSyncStatusNeedsTheHookForTheOrchestratorOnlyCase(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("shell hook is not used on Windows; Windows uses user environment variables")
+	}
 	_, cfg := isolateSyncEnv(t)
 
 	cfg.Antigravity.UnlockOrchestrator = true

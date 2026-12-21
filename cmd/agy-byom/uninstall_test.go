@@ -1,6 +1,7 @@
 package main
 
 import (
+	"encoding/json"
 	"errors"
 	"os"
 	"path/filepath"
@@ -576,20 +577,34 @@ func TestCmdUninstallReportsCompleteCleanup(t *testing.T) {
 // cleanup ("not in sync"), and a file that still carries a gateway value is
 // "in sync": the message must follow the leftovers, not the state name.
 func TestCmdUninstallReportsTheRealIDECleanup(t *testing.T) {
-	home := cliEnv(t)
-	ideDir := filepath.Join(home, ".config", "Antigravity IDE", "User")
+	cliEnv(t)
+	cfgRoot, err := os.UserConfigDir()
+	if err != nil {
+		t.Fatal(err)
+	}
+	ideDir := filepath.Join(cfgRoot, "Antigravity IDE", "User")
 	if err := os.MkdirAll(ideDir, 0o755); err != nil {
 		t.Fatal(err)
 	}
 	idePath := filepath.Join(ideDir, "settings.json")
 	// The vault says that the gateway URL is managed, so the URL leaf is
-	// agy-byom's business.
-	vault := filepath.Join(home, ".config", "agy-byom")
+	// agy-byom's business. Using os.UserConfigDir() matches ideUserDataDir()
+	// and config.DefaultConfigDir() on Linux, macOS, and Windows.
+	vault := filepath.Join(cfgRoot, "agy-byom")
+	t.Setenv("AGY_BYOM_CONFIG_DIR", vault)
 	if err := os.MkdirAll(vault, 0o700); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(filepath.Join(vault, "config.json"),
-		[]byte(`{"antigravity":{"unlockOrchestrator":true}}`), 0o600); err != nil {
+	cfgBytes, err := json.Marshal(map[string]any{
+		"antigravity": map[string]any{
+			"unlockOrchestrator": true,
+			"ideSettingsPath":    idePath,
+		},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(vault, "config.json"), cfgBytes, 0o600); err != nil {
 		t.Fatal(err)
 	}
 

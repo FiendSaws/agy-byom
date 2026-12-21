@@ -67,7 +67,7 @@ func TestRemoveDesktopHookReportsUnresolvableHome(t *testing.T) {
 	if err == nil {
 		t.Fatal("an unresolvable home directory must be reported")
 	}
-	if !strings.Contains(err.Error(), "home") {
+	if !strings.Contains(strings.ToLower(err.Error()), "home") {
 		t.Fatalf("the error should name the home directory: %v", err)
 	}
 }
