@@ -135,6 +135,7 @@ type UsageSnapshot struct {
 	ThoughtTokens      int
 	StopReason         string
 	ResponseID         string
+	ActualTier         string // service_tier reported by the final Responses object
 }
 
 // InspectRequestSignals extracts lightweight routing signals (media presence,

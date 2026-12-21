@@ -198,17 +198,17 @@ func (s *Server) handleGeminiProxy(w http.ResponseWriter, r *http.Request) {
 				approxIn = protocol.ExtractRequestSignals(attemptReq).ApproxInputTokens
 			}
 		}
-		var actualEffort string
+		var attempt upstreamAttempt
 		if callErr == nil {
 			switch target.Provider.API {
 			case "openai-compatible":
-				statusCode, ttftMs, usage, callErr = s.executeOpenAITarget(r.Context(), w, cfg, attemptReq, target, isStream, wantSSE, &actualEffort, approxIn)
+				statusCode, ttftMs, usage, callErr = s.executeOpenAITarget(r.Context(), w, cfg, attemptReq, target, isStream, wantSSE, &attempt.effort, approxIn)
 			case "openai-responses":
-				statusCode, ttftMs, usage, accountID, callErr = s.executeResponsesTargetWithEffort(r.Context(), w, cfg, attemptReq, target, isStream, wantSSE, &actualEffort, approxIn)
+				statusCode, ttftMs, usage, accountID, callErr = s.executeResponsesAttempt(r.Context(), w, cfg, attemptReq, target, isStream, wantSSE, &attempt, approxIn)
 			case "kiro":
-				statusCode, ttftMs, usage, callErr = s.executeKiroTarget(r.Context(), w, attemptReq, target, isStream, wantSSE, &actualEffort, approxIn)
+				statusCode, ttftMs, usage, callErr = s.executeKiroTarget(r.Context(), w, attemptReq, target, isStream, wantSSE, &attempt.effort, approxIn)
 			default:
-				statusCode, ttftMs, usage, callErr = s.executeAnthropicTarget(r.Context(), w, cfg, attemptReq, target, isStream, wantSSE, &actualEffort, approxIn)
+				statusCode, ttftMs, usage, callErr = s.executeAnthropicTarget(r.Context(), w, cfg, attemptReq, target, isStream, wantSSE, &attempt.effort, approxIn)
 			}
 		}
 		latencyMs := time.Since(start).Milliseconds()
@@ -229,7 +229,9 @@ func (s *Server) handleGeminiProxy(w http.ResponseWriter, r *http.Request) {
 					ModelRef:          target.Ref,
 					RouteReason:       routeReason,
 					SubagentMode:      subagentMode,
-					Effort:            actualEffort,
+					Effort:            attempt.effort,
+					RequestedTier:     attempt.requestedTier,
+					ActualTier:        usage.ActualTier,
 					Stream:            isStream,
 					FallbackUsed:      fallbackUsed,
 					StatusCode:        statusCode,
@@ -299,7 +301,9 @@ func (s *Server) handleGeminiProxy(w http.ResponseWriter, r *http.Request) {
 				ModelRef:       target.Ref,
 				RouteReason:    routeReason,
 				SubagentMode:   subagentMode,
-				Effort:         actualEffort,
+				Effort:         attempt.effort,
+				RequestedTier:  attempt.requestedTier,
+				ActualTier:     usage.ActualTier,
 				Stream:         isStream,
 				FallbackUsed:   fallbackUsed,
 				StatusCode:     recordedStatus,
@@ -928,6 +932,11 @@ func shouldClampResponsesEffort(reason string) bool {
 	}
 }
 
+type upstreamAttempt struct {
+	effort        string
+	requestedTier string
+}
+
 func (s *Server) executeResponsesTarget(
 	ctx context.Context,
 	w http.ResponseWriter,
@@ -938,12 +947,12 @@ func (s *Server) executeResponsesTarget(
 	wantSSE bool,
 	approxTokens ...int,
 ) (int, int64, protocol.UsageSnapshot, string, string, error) {
-	var actualEffort string
-	status, ttft, usage, accountID, err := s.executeResponsesTargetWithEffort(ctx, w, cfg, gReq, target, isStream, wantSSE, &actualEffort, approxTokens...)
-	return status, ttft, usage, accountID, actualEffort, err
+	var attempt upstreamAttempt
+	status, ttft, usage, accountID, err := s.executeResponsesAttempt(ctx, w, cfg, gReq, target, isStream, wantSSE, &attempt, approxTokens...)
+	return status, ttft, usage, accountID, attempt.effort, err
 }
 
-func (s *Server) executeResponsesTargetWithEffort(
+func (s *Server) executeResponsesAttempt(
 	ctx context.Context,
 	w http.ResponseWriter,
 	cfg config.Config,
@@ -951,7 +960,7 @@ func (s *Server) executeResponsesTargetWithEffort(
 	target router.ResolvedTarget,
 	isStream bool,
 	wantSSE bool,
-	actualEffort *string,
+	meta *upstreamAttempt,
 	approxTokens ...int,
 ) (int, int64, protocol.UsageSnapshot, string, error) {
 	var approxInputTokens int
@@ -959,7 +968,7 @@ func (s *Server) executeResponsesTargetWithEffort(
 		approxInputTokens = approxTokens[0]
 	}
 	if target.Provider.AuthType != "chatgpt-oauth" {
-		status, ttft, usage, err := s.executeResponsesOnce(ctx, w, cfg, gReq, target, isStream, wantSSE, auth.TokenInfo{}, false, approxInputTokens, actualEffort)
+		status, ttft, usage, err := s.executeResponsesOnce(ctx, w, cfg, gReq, target, isStream, wantSSE, auth.TokenInfo{}, false, approxInputTokens, meta)
 		return status, ttft, usage, "", err
 	}
 
@@ -987,7 +996,7 @@ func (s *Server) executeResponsesTargetWithEffort(
 			}
 			return http.StatusUnauthorized, 0, protocol.UsageSnapshot{}, "", terr
 		}
-		status, ttft, usage, err := s.executeResponsesOnce(ctx, w, cfg, gReq, target, isStream, wantSSE, ti, true, approxInputTokens, actualEffort)
+		status, ttft, usage, err := s.executeResponsesOnce(ctx, w, cfg, gReq, target, isStream, wantSSE, ti, true, approxInputTokens, meta)
 		if err == nil {
 			s.siwc.MarkAccountSuccess(ti.Account.ID, target.Model.ID)
 			return status, ttft, usage, ti.Account.ID, nil
@@ -1030,6 +1039,14 @@ type accountUpstreamFailure struct {
 func (e *accountUpstreamFailure) Error() string { return e.Err.Error() }
 func (e *accountUpstreamFailure) Unwrap() error { return e.Err }
 
+// Only ChatGPT subscription GPTs can opt into priority processing.
+func chatGPTTier(p config.ProviderConfig, model string) string {
+	if p.FastMode && p.AuthType == "chatgpt-oauth" && strings.HasPrefix(strings.ToLower(strings.TrimSpace(model)), "gpt-") {
+		return "priority"
+	}
+	return ""
+}
+
 // executeResponsesOnce performs ONE upstream attempt for a resolved token.
 // For subscription accounts ti is the selected pool account; for plain
 // openai-responses providers ti is zero and isSIWC is false.
@@ -1044,8 +1061,11 @@ func (s *Server) executeResponsesOnce(
 	ti auth.TokenInfo,
 	isSIWC bool,
 	approxInputTokens int,
-	actualEffort *string,
+	meta *upstreamAttempt,
 ) (int, int64, protocol.UsageSnapshot, error) {
+	if meta != nil {
+		*meta = upstreamAttempt{}
+	}
 	baseURL, err := config.ExpandProviderURL(target.Provider.BaseURL, target.Provider.AccountID)
 	if err != nil {
 		return http.StatusBadRequest, 0, protocol.UsageSnapshot{}, err
@@ -1088,12 +1108,10 @@ func (s *Server) executeResponsesOnce(
 	if err != nil {
 		return http.StatusBadRequest, 0, protocol.UsageSnapshot{}, err
 	}
-	if actualEffort != nil {
-		*actualEffort = ""
-		if rReq.Reasoning != nil {
-			*actualEffort = strings.ToLower(strings.TrimSpace(rReq.Reasoning.Effort))
-		}
+	if meta != nil && rReq.Reasoning != nil {
+		meta.effort = strings.ToLower(strings.TrimSpace(rReq.Reasoning.Effort))
 	}
+	rReq.ServiceTier = chatGPTTier(prov, target.Model.ID)
 	payload, err := json.Marshal(rReq)
 	if err != nil {
 		return http.StatusInternalServerError, 0, protocol.UsageSnapshot{}, err
@@ -1144,6 +1162,9 @@ func (s *Server) executeResponsesOnce(
 		}
 		applyProviderAuth(httpReq, prov)
 
+		if meta != nil {
+			meta.requestedTier = rReq.ServiceTier
+		}
 		resp, reqErr = s.httpClient.Do(httpReq)
 		// A subscription token can be revoked server-side before its stated
 		// expiry: force one refresh-token exchange and retry a single time.

@@ -6,13 +6,30 @@ All notable changes to **agy-byom** are documented here. Format follows
 
 ## [Unreleased]
 
+## [1.5.12] - 2026-12-21
+
+### Added
+- **Service tiers in Studio Activity.** Compare the requested tier with the tier reported by the upstream response. A missing result is `Unknown`, not proof of priority processing.
+- **Opt-in Fast switch for ChatGPT OAuth GPT models.** Adds a `Fast` toggle on the Models tab for ChatGPT OAuth providers with `gpt-*` models, sending `service_tier: "priority"` on Responses calls (including provider/tool probes) and displaying the upstream-returned `service_tier` in probe results when available. Off by default; priority processing may consume more quota and depends on upstream availability. Thanks [@merterenturkucu](https://github.com/merterenturkucu) ([#92](https://github.com/minhdevtry/agy-byom/pull/92)).
+- **`agy-byom env` helper for plain `agy` CLI sessions.** Prints shell exports (`--shell sh|fish|powershell`, or `--json`) with `CLOUD_CODE_URL`, `GOOGLE_GEMINI_BASE_URL`, `AICODE_ENDPOINT_URL`, `GOOGLE_API_KEY='agy-byom-local'` (and `SSL_CERT_FILE` when a CA bundle exists), deliberately omitting `GEMINI_API_KEY` so native Orchestrator flows are unaffected ([#62](https://github.com/minhdevtry/agy-byom/issues/62)).
+
+### Fixed
+- **Safer settings and diagnostics.** Preserve IDE JSONC comments and user overrides, avoid overwriting malformed settings, and distinguish unconfirmed picker checks from failures. Improve Linux restart handling and service configuration, and make diagnostic JSON output consistent.
+- **Windows: models added in BYOM Studio no longer stay hidden until Antigravity is quit and reopened.** The gateway variables were written to the user environment only once a BYOM model existed, and taken out again when every model was turned off. On Windows the running gateway now writes them whether or not a model exists yet, so before the first model Antigravity's native requests pass through unchanged and models added afterwards appear once the picker is refreshed. They still exist only while the gateway runs, and `agy-byom uninstall` and `AGY_BYOM_NO_USER_ENV=1` still remove them. Thanks [@tutamdev](https://github.com/tutamdev) ([#93](https://github.com/minhdevtry/agy-byom/pull/93)).
+- **Tests no longer touch the real Windows user environment.** A test binary now reads an empty user environment and its writes go nowhere so `go test` on Windows cannot alter an installed gateway's `HKCU\Environment` variables. Thanks [@tutamdev](https://github.com/tutamdev) ([#93](https://github.com/minhdevtry/agy-byom/pull/93)).
+- **`get.ps1` fails clearly on Windows ARM64.** No prebuilt `windows-arm64` release asset is published yet, so `get.ps1` now reports that cleanly (matching the npm installer) instead of failing with a download 404.
+
+### Documentation
+- Restored the standard MIT warranty disclaimer without changing the copyright notice. The npm installer now includes the license. See the [Privacy policy](PRIVACY.md) and [Code signing policy](docs/CODE_SIGNING.md).
+- **Clarified Windows Smart App Control vs PowerShell script blocks** ([#94](https://github.com/minhdevtry/agy-byom/issues/94), [#95](https://github.com/minhdevtry/agy-byom/issues/95)): `npx` avoids `irm | iex` / `.ps1` script blocks, but launches the same unsigned `agy-byom.exe`; release binaries are not yet Authenticode-signed.
+
 ## [1.5.11] - 2026-12-18
 
 ### Added
 - **Brand and provider icons in the Antigravity model picker.** BYOM entries now carry an `iconDetails` entry with an inline SVG data URI, so the picker can show a model or provider logo instead of a generic mark. The icons are embedded in the binary: no external request, no network call, no patching of Antigravity files. Thanks [@merterenturkucu](https://github.com/merterenturkucu) ([#81](https://github.com/minhdevtry/agy-byom/pull/81)). The upstream license notice ships with the plugin (`plugin/THIRD_PARTY_NOTICES.md`).
 
 ### Fixed
-- **Extended OpenAI thinking efforts are forwarded when the model declares them.** `xhigh`, `max` and `ultra` reach OpenAI-compatible upstreams that advertise those levels in `thinking.efforts`; models that do not declare them keep the previous `high` fallback, and unknown values still fall back to `high`. Thanks [@G0-0000](https://github.com/G0-0000) ([#44](https://github.com/minhdevtry/agy-byom/pull/44)).
+- **Extended OpenAI thinking efforts are forwarded when the model declares them.** `xhigh`, `max` and `ultra` reach OpenAI-compatible upstreams when the model lists those levels in `thinking.efforts`; models that do not declare them keep the previous `high` fallback, and unknown values still fall back to `high`. Thanks [@G0-0000](https://github.com/G0-0000) ([#44](https://github.com/minhdevtry/agy-byom/pull/44)).
 - **`verify` names the gateway environment when a plain `agy` never reached the gateway.** The hint now names `CLOUD_CODE_URL`, `GOOGLE_GEMINI_BASE_URL` and `AICODE_ENDPOINT_URL`, and mentions `GOOGLE_API_KEY="agy-byom-local"` next to the recommended `agy-byom agy` launch, so a plain `agy` in an ordinary shell has an actionable next step ([#62](https://github.com/minhdevtry/agy-byom/issues/62)).
 
 ### Documentation
