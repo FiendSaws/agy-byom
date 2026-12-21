@@ -71,9 +71,9 @@ Tải bản phát hành cho đúng hệ điều hành, **kiểm SHA-256**, cài 
 **agy-byom là plugin độc lập cho Antigravity, sử dụng gateway cục bộ để kết nối App, IDE và CLI với các model của bạn.** Bạn có thể dùng model cục bộ hoặc tài khoản riêng như ChatGPT, Kiro, Anthropic và các endpoint tương thích OpenAI. Gateway thay đổi cấu hình endpoint và danh sách model, không sửa binary của Google. Mặc định gateway lắng nghe tại `127.0.0.1:24180` và chuyển request tới dịch vụ được chọn.
 
 <p align="center">
-  <img src="docs/images/byom-studio-usage.jpg" alt="Danh sách model Antigravity với các mức thinking của GPT-6-Luna ở bên trái; tab Usage của BYOM Studio hiển thị Minimax, Qwen và 2 tài khoản ChatGPT OAuth kèm thanh quota trực tiếp ở bên phải" width="840" />
+  <img src="docs/images/byom-studio-models-hero.jpg" alt="Danh sách model Antigravity có icon thương hiệu và các mức thinking của MiniMax M3.1 Flash bên trái; tab Models của BYOM Studio kèm công tắc Fast cho ChatGPT bên phải" width="840" />
   <br />
-  <em>Danh sách model với các mức thinking của BYOM (trái) và tab Usage của BYOM Studio kèm quota trực tiếp từng tài khoản ChatGPT (phải).</em>
+  <em>Danh sách model kèm icon thương hiệu và thinking effort (trái); tab Models của BYOM Studio với công tắc bật/tắt tức thì và công tắc Fast cho ChatGPT (phải).</em>
 </p>
 
 ## Vì sao chọn agy-byom?
@@ -299,34 +299,47 @@ Gateway không cần lấy thông tin đăng nhập từ kho tài khoản Google
 Bấm vào bất kỳ provider nào để xem số request, tỉ lệ trúng cache, độ trễ, token và quota trực tiếp từng tài khoản ChatGPT kèm đếm ngược reset.
 
 <p align="center">
-  <img src="docs/images/byom-studio-usage-gpt.png" alt="Tab Usage của BYOM Studio mở rộng mục ChatGPT Subscription hiển thị 2 tài khoản ChatGPT đã kết nối với thanh quota còn lại 100% và 42% cùng bộ đếm thời gian reset" width="560" />
+  <img src="docs/images/byom-studio-usage-gpt-v2.jpg" alt="Tab Usage của BYOM Studio mở rộng mục ChatGPT Subscription hiển thị thanh quota 5h và hàng tuần, tỉ lệ cache hit và thống kê theo model (đã ẩn email tài khoản)" width="580" />
 </p>
 
 ### BYOM Studio (tab `Models`)
 
-Theme gốc của Antigravity, công tắc bật/tắt tức thì, ô tìm kiếm, probe nhanh và gom nhóm theo provider.
+Theme gốc của Antigravity, công tắc bật/tắt tức thì, ô tìm kiếm, probe nhanh, gom nhóm theo provider và công tắc `Fast` tùy chọn cho model ChatGPT OAuth `gpt-*` (xem ảnh đầu trang).
 
 Với model `gpt-*` dùng ChatGPT OAuth, bật **Fast** để yêu cầu `priority`. Chế độ này có thể tốn thêm quota. Xem **More → Activity**: `Priority` là đã được ưu tiên, `Default` là xử lý thông thường, còn `Unknown` là provider không báo tier. Không thể suy ra tier từ reasoning effort hay thời gian phản hồi.
-
-<p align="center">
-  <img src="docs/images/byom-studio-models.png" alt="Tab Models của BYOM Studio hiển thị các model Minimax, Qwen và ChatGPT Subscription kèm công tắc bật/tắt tức thì, nút Test và Configure" width="680" />
-</p>
 
 ### Model tùy chỉnh trong cả cài đặt Orchestrator và Executor
 
 Chọn bất kỳ model BYOM nào (kèm các mức thinking effort) cho một trong hai slot, ngay cạnh Gemini và Claude gốc.
 
 <p align="center">
-  <img src="docs/images/orchestrator-executor.png" alt="Cài đặt Orchestrator của Antigravity chọn GPT-6-Luna High làm Orchestrator và Qwen 4 Max High làm Executor kèm các lựa chọn mức thinking effort" width="760" />
+  <img src="docs/images/orchestrator-executor-v2.jpg" alt="Cài đặt Orchestrator của Antigravity chọn Qwen 4 Max High làm Orchestrator và MiniMax M3.1 Flash High làm Executor kèm icon thương hiệu" width="660" />
 </p>
 
-### Chạy model tùy chỉnh trong Antigravity Swarm
+<details>
+<summary><strong>Xem thêm ảnh chụp màn hình</strong> (tab Connect, cận cảnh model picker và <code>/swarm</code>)</summary>
+
+#### Kết nối provider & subscription (tab `Connect`)
+
+<p align="center">
+  <img src="docs/images/byom-studio-connect.png" alt="Tab Connect của BYOM Studio hiển thị thêm API provider, pool đa tài khoản ChatGPT OAuth và đăng nhập Kiro (đã ẩn email tài khoản)" width="620" />
+</p>
+
+#### Cận cảnh model picker
+
+<p align="center">
+  <img src="docs/images/model-picker-icons.png" alt="Danh sách model Antigravity hiển thị model Gemini và Claude gốc cùng Orchestrator, MiniMax, Qwen và GPT kèm icon thương hiệu" width="320" />
+</p>
+
+#### Chạy model tùy chỉnh trong Antigravity Swarm
 
 Dùng model BYOM như `byom/gpt-6-luna` bên trong `/swarm` song song với các worker Orchestrator gốc.
 
 <p align="center">
   <img src="docs/images/swarm-byom.png" alt="Panel Swarm của Antigravity hiển thị coordinator byom/gpt-6-luna đang chạy cùng các worker gemini-pro-orchestrator-neon" width="720" />
 </p>
+
+</details>
 
 ## Cài đặt & cập nhật
 

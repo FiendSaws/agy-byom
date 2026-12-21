@@ -71,9 +71,9 @@ Downloads the release for your OS, **verifies its SHA-256**, sets up the backgro
 **agy-byom is an independent Antigravity plugin backed by a local gateway for the App, IDE and CLI.** Connect local models or your own provider accounts, including ChatGPT, Kiro, Anthropic and OpenAI-compatible endpoints. The gateway changes endpoint settings and model listings without patching Google binaries. It listens on `127.0.0.1:24180` by default and forwards requests to the selected services.
 
 <p align="center">
-  <img src="docs/images/byom-studio-usage.jpg" alt="Antigravity model picker with GPT-6-Luna thinking efforts on the left and BYOM Studio Usage tab showing Minimax, Qwen, and two ChatGPT OAuth accounts with live quota bars on the right" width="840" />
+  <img src="docs/images/byom-studio-models-hero.jpg" alt="Antigravity model picker with brand icons and MiniMax M3.1 Flash thinking efforts on the left, alongside BYOM Studio Models tab with the ChatGPT Fast switch on the right" width="840" />
   <br />
-  <em>Model picker with BYOM thinking efforts (left) and BYOM Studio Usage tab with live per-account ChatGPT quotas (right).</em>
+  <em>Model picker with brand icons and thinking efforts (left) and BYOM Studio Models tab with instant toggles and the ChatGPT Fast switch (right).</em>
 </p>
 
 ## Why agy-byom?
@@ -299,34 +299,47 @@ The gateway does not need to extract credentials from Google account storage. Na
 Click any provider to inspect requests, cache hit rate, latency, tokens, and live per-account ChatGPT quotas with reset countdowns.
 
 <p align="center">
-  <img src="docs/images/byom-studio-usage-gpt.png" alt="BYOM Studio Usage tab expanded on ChatGPT Subscription showing two connected ChatGPT accounts with 100% and 42% remaining quota bars and reset timers" width="560" />
+  <img src="docs/images/byom-studio-usage-gpt-v2.jpg" alt="BYOM Studio Usage tab expanded on ChatGPT Subscription showing live 5h and weekly quota bars, prompt cache hit rate, and per-model breakdown (account emails redacted)" width="580" />
 </p>
 
 ### BYOM Studio (`Models` tab)
 
-Native Antigravity theme, instant on/off switches, search, quick probe, and provider grouping.
+Native Antigravity theme, instant on/off switches, search, quick probe, provider grouping, and the opt-in `Fast` switch for ChatGPT OAuth `gpt-*` models (shown above alongside the model picker).
 
 For ChatGPT OAuth `gpt-*` models, **Fast** requests `priority` and may use more quota. Check **More → Activity** for the tier the provider returned: `Priority` confirms it, `Default` means standard processing, and `Unknown` means the provider did not report a tier. Reasoning effort and latency are separate.
-
-<p align="center">
-  <img src="docs/images/byom-studio-models.png" alt="BYOM Studio Models tab showing Minimax, Qwen, and ChatGPT Subscription models with instant switches, Test, and Configure buttons" width="680" />
-</p>
 
 ### Custom models in both Orchestrator and Executor settings
 
 Pick any BYOM model (with thinking effort levels) for either slot, right alongside native Gemini and Claude.
 
 <p align="center">
-  <img src="docs/images/orchestrator-executor.png" alt="Antigravity Orchestrator Settings with GPT-6-Luna High as Orchestrator and Qwen 4 Max High selected in Executor with thinking effort options" width="760" />
+  <img src="docs/images/orchestrator-executor-v2.jpg" alt="Antigravity Orchestrator Settings with Qwen 4 Max High as Orchestrator and MiniMax M3.1 Flash High selected in Executor with brand icons" width="660" />
 </p>
 
-### Running custom models inside Antigravity Swarm
+<details>
+<summary><strong>More screenshots</strong> (Connect tab, model picker close-up, and <code>/swarm</code>)</summary>
+
+#### Connect providers & subscriptions (`Connect` tab)
+
+<p align="center">
+  <img src="docs/images/byom-studio-connect.png" alt="BYOM Studio Connect tab showing API providers, ChatGPT OAuth multi-account pool, and Kiro sign-in (account emails redacted)" width="620" />
+</p>
+
+#### Model picker close-up
+
+<p align="center">
+  <img src="docs/images/model-picker-icons.png" alt="Antigravity model picker showing native Gemini and Claude models alongside Orchestrator, MiniMax, Qwen, and GPT models with brand icons" width="320" />
+</p>
+
+#### Running custom models inside Antigravity Swarm
 
 Use BYOM models such as `byom/gpt-6-luna` inside `/swarm` alongside native Orchestrator workers.
 
 <p align="center">
   <img src="docs/images/swarm-byom.png" alt="Antigravity Swarm panel showing byom/gpt-6-luna coordinator running with gemini-pro-orchestrator-neon workers" width="720" />
 </p>
+
+</details>
 
 ## Install & update
 

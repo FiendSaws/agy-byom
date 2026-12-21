@@ -29,7 +29,7 @@ jobs:
         run: |
           mkdir -p _site/images
           cp docs/index.html docs/.nojekyll _site/
-          cp docs/images/logo.png docs/images/byom-studio-usage.jpg _site/images/
+          cp docs/images/* _site/images/
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

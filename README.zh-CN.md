@@ -71,9 +71,9 @@ irm https://raw.githubusercontent.com/minhdevtry/agy-byom/main/get.ps1 | iex
 **agy-byom 是一款独立的 Antigravity 插件，通过本地网关为 App、IDE 和 CLI 接入模型。** 可接入本地模型或自己的 ChatGPT、Kiro、Anthropic 账号和兼容 OpenAI 的服务。网关调整端点设置和模型列表，不修改 Google 二进制文件。默认监听 `127.0.0.1:24180`，并将请求转发至所选服务。
 
 <p align="center">
-  <img src="docs/images/byom-studio-usage.jpg" alt="左侧为带 GPT-6-Luna 思考强度选项的 Antigravity 模型选择器，右侧为 BYOM Studio 的 Usage 标签页，显示 Minimax、Qwen 和两个 ChatGPT OAuth 账号的实时配额条" width="840" />
+  <img src="docs/images/byom-studio-models-hero.jpg" alt="左侧为带品牌图标和 MiniMax M3.1 Flash 思考强度选项的 Antigravity 模型选择器，右侧为带 ChatGPT Fast 开关的 BYOM Studio Models 标签页" width="840" />
   <br />
-  <em>带 BYOM 思考强度的模型选择器（左），以及显示各 ChatGPT 账号实时配额的 BYOM Studio Usage 标签页（右）。</em>
+  <em>带品牌图标与思考强度的模型选择器（左）和带即时开关与 ChatGPT Fast 开关的 BYOM Studio Models 标签页（右）。</em>
 </p>
 
 ## 为什么选择 agy-byom？
@@ -262,34 +262,47 @@ agy-byom detect-local --add --sync
 点击任一服务商，即可查看请求、缓存命中率、延迟、token，以及带重置倒计时的各 ChatGPT 账号实时配额。
 
 <p align="center">
-  <img src="docs/images/byom-studio-usage-gpt.png" alt="BYOM Studio Usage 标签页展开 ChatGPT Subscription，显示两个已连接的 ChatGPT 账号，剩余配额分别为 100% 和 42%，并带有重置计时" width="560" />
+  <img src="docs/images/byom-studio-usage-gpt-v2.jpg" alt="BYOM Studio Usage 标签页展开 ChatGPT Subscription，显示 5 小时和每周实时配额条、提示缓存命中率及按模型统计（已遮蔽账号邮箱）" width="580" />
 </p>
 
 ### BYOM Studio（`Models` 标签页）
 
-原生 Antigravity 主题、即时开关、搜索、快速探测，以及按服务商分组。
+原生 Antigravity 主题、即时开关、搜索、快速探测、按服务商分组，以及面向 ChatGPT OAuth `gpt-*` 模型的可选 `Fast` 开关（见页首截图）。
 
 对于使用 ChatGPT OAuth 的 `gpt-*` 模型，**Fast** 会请求 `priority`，可能消耗更多配额。在 **More → Activity** 中，`Priority` 表示已获优先处理，`Default` 表示标准处理，`Unknown` 表示服务端未报告 tier。不能根据推理强度或响应时间判断 tier。
-
-<p align="center">
-  <img src="docs/images/byom-studio-models.png" alt="BYOM Studio Models 标签页，显示 Minimax、Qwen 和 ChatGPT Subscription 的模型，带即时开关、Test 和 Configure 按钮" width="680" />
-</p>
 
 ### 在 Orchestrator 和 Executor 设置中使用自定义模型
 
 任一位置都可以选择任意 BYOM 模型（带思考强度级别），与原生 Gemini 和 Claude 并列。
 
 <p align="center">
-  <img src="docs/images/orchestrator-executor.png" alt="Antigravity Orchestrator 设置，Orchestrator 选择 GPT-6-Luna High，Executor 选择 Qwen 4 Max High，并显示思考强度选项" width="760" />
+  <img src="docs/images/orchestrator-executor-v2.jpg" alt="Antigravity Orchestrator 设置，Orchestrator 选择 Qwen 4 Max High，Executor 选择 MiniMax M3.1 Flash High，带品牌图标" width="660" />
 </p>
 
-### 在 Antigravity Swarm 中运行自定义模型
+<details>
+<summary><strong>更多截图</strong>（Connect 标签页、模型选择器特写与 <code>/swarm</code>）</summary>
+
+#### 连接服务商与订阅（`Connect` 标签页）
+
+<p align="center">
+  <img src="docs/images/byom-studio-connect.png" alt="BYOM Studio Connect 标签页，显示 API 服务商、ChatGPT OAuth 多账号池与 Kiro 登录（已遮蔽账号邮箱）" width="620" />
+</p>
+
+#### 模型选择器特写
+
+<p align="center">
+  <img src="docs/images/model-picker-icons.png" alt="Antigravity 模型选择器特写，并列显示原生 Gemini、Claude 与带品牌图标的 Orchestrator、MiniMax、Qwen 和 GPT 模型" width="320" />
+</p>
+
+#### 在 Antigravity Swarm 中运行自定义模型
 
 在 `/swarm` 中使用 `byom/gpt-6-luna` 等 BYOM 模型，与原生 Orchestrator worker 协同工作。
 
 <p align="center">
   <img src="docs/images/swarm-byom.png" alt="Antigravity Swarm 面板，显示 byom/gpt-6-luna 协调者与 gemini-pro-orchestrator-neon worker 一同运行" width="720" />
 </p>
+
+</details>
 
 ## 安装与更新
 
