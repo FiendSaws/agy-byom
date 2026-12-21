@@ -6,6 +6,23 @@ All notable changes to **agy-byom** are documented here. Format follows
 
 ## [Unreleased]
 
+## [1.5.13] - 2026-12-21
+
+### Added
+- **Swarm-native BYOM Studio UI.** Open matte canvas for Models, uppercase group headers, monochrome switches, quick model/tier filters (`All / Enabled / Fast / Off` and `Priority / Default`), `Undo` button on toggle toasts, click-to-expand inline **Activity Inspector**, quiet bottom sync status footer, and `/` / `Esc` search shortcuts.
+- **Windows PE `VERSIONINFO` metadata.** `windows/amd64` release builds now embed resource version metadata (`FileDescription: agy-byom antigravity plugin`, `ProductName: agy-byom`, stamped from `internal/version/version.go`).
+- **UnderSky & ChatGPT model metadata discovery.** Enriches UnderSky `/v1/models` with same-origin public `/api/v1/endpoints` specs (`contextWindow`, `maxOutput`, `reasoning`, `tools`, `vision`) without sending API keys, parses `prompt_per_1m` / `completion_per_1m` / `cache_hit_per_1m` pricing keys, updates the default `gemini-4-neon` preset limits to `1048576` / `65536`, parses `tools` from `supported_parameters`, and parses `max_output_tokens` / `max_tokens` for ChatGPT/Codex models.
+
+### Fixed
+- **Subagent identity detection with `"You are Antigravity"` header.** Explicit subagent identities and structural markers (`browser`, `image-generator`, `research`, `run-workflow`, `boost`, `teamwork`, and `teamwork` + `<subagent_reminder>` ahead of `self`) still route when Antigravity's base header is present, while keeping prose false-positive guards intact.
+- **`kiro-cli` token refresh write-back ([#96](https://github.com/minhdevtry/agy-byom/issues/96)).** `saveKiro` now runs `SELECT key, value FROM auth_kv ...` so `kiroSQLiteQuery`'s two-column `0x1f` parser preserves the row instead of reporting `"sign-in row no longer exists"`.
+- **Windows symlink path walk during uninstall purge.** Fixed `rejectSymlinkedPath` in `cmd/agy-byom/uninstall.go` to include the root separator after the drive volume (`C:\`).
+- **Cross-platform CI tests.** Fixed macOS and Windows test portability in `uninstall_test.go`, `removesync_errors_test.go`, `syncstatus_test.go`, and `doctor_configpath_test.go`.
+
+### Documentation & Community
+- Added `CODE_OF_CONDUCT.md`, `CONTRIBUTING.md`, `SECURITY.md`, `SUPPORT.md`, `.github/PULL_REQUEST_TEMPLATE.md`, `.github/ISSUE_TEMPLATE/feature_request.md`, and `.github/ISSUE_TEMPLATE/config.yml`.
+- Launched the GitHub Pages homepage (`https://minhdevtry.github.io/agy-byom/`) with one-command install tabs and refreshed, redacted Studio screenshots across READMEs.
+
 ## [1.5.12] - 2026-12-21
 
 ### Added
