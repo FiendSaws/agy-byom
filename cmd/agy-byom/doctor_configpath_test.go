@@ -57,9 +57,10 @@ func doctorWarnings(t *testing.T, stdout string) []any {
 // visible instead of silently showing two different provider lists.
 func TestDoctorJSONReportsGatewayConfigPath(t *testing.T) {
 	home := cliEnv(t)
+	otherVault := filepath.Join(t.TempDir(), "somewhere", "else", "config.json")
 	srv := gatewayOverviewServer(t, map[string]any{
 		"endpoint":   "http://127.0.0.1:24180",
-		"configPath": "/somewhere/else/config.json",
+		"configPath": otherVault,
 		"update":     map[string]any{},
 	})
 	cfgPath := writeVault(t, home, gatewayPort(t, srv), nil)
@@ -75,22 +76,26 @@ func TestDoctorJSONReportsGatewayConfigPath(t *testing.T) {
 		t.Fatalf("doctor did not print JSON: %s", stdout)
 	}
 	got, _ := out["gatewayConfigPath"].(string)
-	if got != "/somewhere/else/config.json" {
-		t.Fatalf("gatewayConfigPath = %q, want the gateway's own path", got)
+	if got != otherVault {
+		t.Fatalf("gatewayConfigPath = %q, want %q", got, otherVault)
 	}
 	if out["configPath"] != cfgPath {
 		t.Fatalf("configPath = %v, want the CLI's own vault %q", out["configPath"], cfgPath)
 	}
 	joined := ""
 	for _, w := range doctorWarnings(t, stdout) {
-		joined += " " + toString(w)
+		if s, ok := w.(string); ok {
+			joined += " " + s
+		} else {
+			joined += " " + toString(w)
+		}
 	}
 	if !strings.Contains(strings.ToLower(joined), "config") {
 		t.Fatalf("a config-path mismatch must be reported as a warning: %v", joined)
 	}
 	// The warning must be actionable: it names both paths and says what to
 	// do about it.
-	for _, want := range []string{cfgPath, "/somewhere/else/config.json", "AGY_BYOM_CONFIG_DIR"} {
+	for _, want := range []string{cfgPath, otherVault, "AGY_BYOM_CONFIG_DIR"} {
 		if !strings.Contains(joined, want) {
 			t.Fatalf("the warning must name %q so the user can act on it: %v", want, joined)
 		}
@@ -181,9 +186,10 @@ func TestDoctorTextShowsUnknownGatewayPath(t *testing.T) {
 // paths, because that is where the user looks when the model list differs.
 func TestDoctorTextShowsBothConfigPaths(t *testing.T) {
 	home := cliEnv(t)
+	otherVault := filepath.Join(t.TempDir(), "elsewhere", "config.json")
 	srv := gatewayOverviewServer(t, map[string]any{
 		"endpoint":   "http://127.0.0.1:24180",
-		"configPath": "/elsewhere/config.json",
+		"configPath": otherVault,
 		"update":     map[string]any{},
 	})
 	cfgPath := writeVault(t, home, gatewayPort(t, srv), nil)
@@ -194,7 +200,7 @@ func TestDoctorTextShowsBothConfigPaths(t *testing.T) {
 	if err != nil && err != errSilent {
 		t.Fatalf("doctor: %v", err)
 	}
-	if !strings.Contains(stdout, "/elsewhere/config.json") {
+	if !strings.Contains(stdout, otherVault) {
 		t.Fatalf("the gateway's config path must be shown:\n%s", stdout)
 	}
 	if !strings.Contains(stdout, cfgPath) {
