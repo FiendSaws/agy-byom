@@ -1031,8 +1031,9 @@
 
   .segmented {
     display: inline-flex;
+    flex-wrap: wrap;
     gap: 2px;
-    padding: 2px;
+    padding: 3px;
     border-radius: var(--r-md);
     background: var(--by-fill);
   }
@@ -1053,6 +1054,69 @@
     font-weight: 600;
     box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
   }
+
+  /* Quiet Swarm-style footer status strip + quick filter links */
+  .catalog-filters {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-wrap: wrap;
+    margin: -6px 0 10px;
+  }
+  .cat-filter {
+    border: 0;
+    background: transparent;
+    color: var(--by-fg-muted);
+    font: inherit;
+    font-size: var(--text-xs);
+    font-weight: 500;
+    padding: 3px 8px;
+    border-radius: var(--r-md);
+    cursor: pointer;
+  }
+  .cat-filter:hover { color: var(--by-fg); background: var(--by-hover); }
+  .cat-filter.active { color: var(--by-fg); background: var(--by-fill); font-weight: 600; }
+  .studio-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 9px var(--inline);
+    border-top: 1px solid var(--by-border);
+    font-size: var(--text-xs);
+    color: var(--by-fg-muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .foot-sync {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    padding: 2px 6px;
+    margin-left: -6px;
+    border-radius: var(--r-sm);
+    cursor: pointer;
+  }
+  .foot-sync:hover { background: var(--by-hover); color: var(--by-fg); }
+  .foot-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--by-fg-faint); flex: none; }
+  .foot-dot.ok { background: var(--by-success); }
+  .foot-dot.warn { background: var(--by-warning); }
+  .foot-dot.err { background: var(--by-error); }
+  .toast-undo {
+    border: 0;
+    background: transparent;
+    color: var(--by-primary);
+    font: inherit;
+    font-weight: 600;
+    margin-left: 10px;
+    padding: 0 2px;
+    cursor: pointer;
+  }
+  .toast-undo:hover { text-decoration: underline; }
 
   /* Inline Activity Inspector (click a request row to expand) */
   .feed-item {
@@ -1550,6 +1614,12 @@
         <span class="catalog-count" id="catalog-count" aria-live="polite"></span>
         <button type="button" class="btn btn-sm" id="btn-connect-models" data-i18n="catalog.connect_btn">+ Connect</button>
       </div>
+      <div class="catalog-filters" id="catalog-filters" role="group" aria-label="Filter models by state">
+        <button type="button" class="cat-filter active" data-cf="all">All</button>
+        <button type="button" class="cat-filter" data-cf="enabled">Enabled</button>
+        <button type="button" class="cat-filter" data-cf="fast">Fast</button>
+        <button type="button" class="cat-filter" data-cf="off">Off</button>
+      </div>
       <div class="card card-flush hidden" id="models-catalog"></div>
     </section>
 
@@ -1736,6 +1806,8 @@
         <div class="toolbar">
           <div class="segmented" id="feed-qf">
             <button type="button" class="seg-btn active" data-q="" data-i18n="routing.feed_all">All</button>
+            <button type="button" class="seg-btn" data-q="priority">Priority</button>
+            <button type="button" class="seg-btn" data-q="default">Default</button>
             <button type="button" class="seg-btn" data-q="err" data-i18n="routing.feed_errors">Errors</button>
             <button type="button" class="seg-btn" data-q="cached" data-i18n="routing.feed_cached">Cached</button>
             <button type="button" class="seg-btn" data-q="reroute" data-i18n="routing.feed_rerouted">Rerouted</button>
@@ -1945,6 +2017,13 @@
       </div>
     </section>
   </main>
+  <footer class="studio-foot">
+    <button type="button" class="foot-sync" id="btn-foot-sync" title="Open Integration status">
+      <span class="foot-dot" id="foot-sync-dot" aria-hidden="true"></span>
+      <span id="foot-sync-text">Checking gateway…</span>
+    </button>
+    <span class="mono" id="foot-meta">127.0.0.1:24180</span>
+  </footer>
 </div>
 
 <div class="toasts" id="toasts" role="status" aria-live="polite" aria-atomic="false"></div>
@@ -2190,13 +2269,27 @@ function toggleThemeOverride() {
 }
 
 /* ---------- Feedback & Dirty State ---------- */
-function toast(msg, kind = 'ok') {
+function toast(msg, kind = 'ok', undoFn = null) {
   const el = document.createElement('div');
   el.className = 'toast ' + kind;
   el.setAttribute('role', kind === 'err' ? 'alert' : 'status');
-  el.textContent = msg;
+  const text = document.createElement('span');
+  text.textContent = msg;
+  el.appendChild(text);
+  let timer = setTimeout(() => el.remove(), undoFn ? 5200 : 4200);
+  if (typeof undoFn === 'function') {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'toast-undo';
+    btn.textContent = 'Undo';
+    btn.onclick = () => {
+      clearTimeout(timer);
+      el.remove();
+      undoFn();
+    };
+    el.appendChild(btn);
+  }
   $('#toasts').appendChild(el);
-  setTimeout(() => el.remove(), 4200);
 }
 
 let activeConfirmResolve = null;
@@ -2618,8 +2711,36 @@ function getPendingSyncSummary() {
   };
 }
 
+function renderFooterStatus() {
+  const dot = $('#foot-sync-dot');
+  const txt = $('#foot-sync-text');
+  const meta = $('#foot-meta');
+  if (!dot || !txt || !meta) return;
+  const ov = state.overview;
+  const ep = (ov?.endpoint || '').replace(/^https?:\/\//, '') || '127.0.0.1:24180';
+  const ver = ov?.version ? ' · v' + ov.version : '';
+  meta.textContent = ep + ver;
+  if (state.offline || !ov) {
+    dot.className = 'foot-dot err';
+    txt.textContent = 'Gateway offline';
+    return;
+  }
+  const ag = ov.antigravity || {};
+  const surfaces = ['App'];
+  if (ag.ide?.installed) surfaces.push('IDE');
+  surfaces.push('CLI');
+  if (ag.inSync) {
+    dot.className = 'foot-dot ok';
+    txt.textContent = 'Synced: ' + surfaces.join(' · ');
+  } else {
+    dot.className = 'foot-dot warn';
+    txt.textContent = 'Sync needed: ' + surfaces.join(' · ');
+  }
+}
+
 function renderHeaderAndAlerts() {
   if (typeof document === 'undefined') return;
+  renderFooterStatus();
   const pill = $('#status-pill');
   const label = $('#status-label');
   const ov = state.overview;
@@ -2887,12 +3008,16 @@ function renderModelCatalog() {
 
   let total = 0;
   let configuredTotal = 0;
+  const catFilter = state.catalogFilter || 'all';
   const groups = providers.map((p) => {
     configuredTotal += (p.models || []).length;
     const kind = providerKindLabel(p);
-    const models = (p.models || []).filter((m) =>
-      ((p.name || '') + ' ' + p.id + ' ' + kind + ' ' + m.id + ' ' + (m.name || '') + ' ' + (m.alias || '')).toLowerCase().includes(query)
-    );
+    const models = (p.models || []).filter((m) => {
+      if (catFilter === 'enabled' && !(p.enabled && m.enabled)) return false;
+      if (catFilter === 'off' && (p.enabled && m.enabled)) return false;
+      if (catFilter === 'fast' && !(p.auth === 'chatgpt-oauth' && String(m.id || '').toLowerCase().startsWith('gpt-'))) return false;
+      return ((p.name || '') + ' ' + p.id + ' ' + kind + ' ' + m.id + ' ' + (m.name || '') + ' ' + (m.alias || '')).toLowerCase().includes(query);
+    });
     if (!models.length) return '';
     total += models.length;
     const rows = models.map((m) => {
@@ -3038,6 +3163,10 @@ async function toggleCatalogFast(pid, el) {
     const current = state.config.providers.find((p) => p.id === pid);
     if (current) current.fastMode = enabled;
     if (res.syncError) toast(t('catalog.toggle_sync_note', { name: 'Fast', error: res.syncError }), 'err');
+    else toast('Fast ' + (enabled ? 'ON (requests priority)' : 'OFF'), 'ok', () => {
+      const fake = { checked: !enabled, disabled: false };
+      toggleCatalogFast(pid, fake);
+    });
   } catch (err) {
     toast(t('catalog.toggle_failed', { name: 'Fast', error: err.message }), 'err');
   } finally {
@@ -3106,13 +3235,14 @@ async function toggleCatalogModel(pid, mid, checkboxEl) {
       renderHeaderAndAlerts();
     }
 
+    const undoToggle = () => toggleCatalogModel(pid, mid, { checked: prevLocalEnabled, disabled: false });
     if (res.syncError) {
       toast(t('catalog.toggle_sync_note', { name: displayName, error: res.syncError }), 'err');
     } else if (extractSettingsChanged(res)) {
       showRestartHint(t('status.restart_text'));
-      toast(t('catalog.toggle_applied_restart', { name: displayName }));
+      toast(t('catalog.toggle_applied_restart', { name: displayName }), 'ok', undoToggle);
     } else {
-      toast(t('catalog.toggle_applied', { name: displayName }));
+      toast(t('catalog.toggle_applied', { name: displayName }), 'ok', undoToggle);
     }
     await loadAll(state.dirty || state.draftSeq !== draftSeqAtStart);
   } catch (err) {
@@ -4774,6 +4904,8 @@ function renderActivity() {
   const host = $('#feed-list');
   if (!host) return;
   const list = (state.overview?.summary?.recentRequests || []).filter((r) => {
+    if (state.feedQF === 'priority' && r.actualTier !== 'priority') return false;
+    if (state.feedQF === 'default' && r.actualTier !== 'default') return false;
     if (state.feedQF === 'err' && !(r.statusCode >= 400 || r.error)) return false;
     if (state.feedQF === 'cached' && !(r.cacheReadTokens > 0)) return false;
     if (state.feedQF === 'reroute' && r.routeReason === 'direct') return false;
@@ -5796,6 +5928,25 @@ function init() {
       if (target) { e.preventDefault(); target.focus(); target.select?.(); }
     }
   });
+
+  // Models quick filter links + footer jump to Integration
+  const cfWrap = $('#catalog-filters');
+  if (cfWrap) {
+    cfWrap.addEventListener('click', (e) => {
+      const btn = e.target.closest('.cat-filter');
+      if (!btn) return;
+      state.catalogFilter = btn.dataset.cf || 'all';
+      cfWrap.querySelectorAll('.cat-filter').forEach((b) => b.classList.toggle('active', b === btn));
+      renderModelCatalog();
+    });
+  }
+  const footSync = $('#btn-foot-sync');
+  if (footSync) {
+    footSync.onclick = () => {
+      $('#tabbtn-more')?.click();
+      $('#subbtn-integration')?.click();
+    };
+  }
 
   loadAll(false);
   setInterval(() => loadAll(true), 3500);
